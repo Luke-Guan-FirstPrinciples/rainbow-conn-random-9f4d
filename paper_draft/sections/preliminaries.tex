@@ -1,0 +1,154 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We collect the notation, definitions, and known results that will be used
+throughout the paper. All graphs are finite, simple, and connected unless
+otherwise stated. We write $[n] = \{1, 2, \dots, n\}$ and $\log$ for the
+natural logarithm.
+
+\subsection{Graph-theoretic notation}
+
+For a graph $G = (V(G), E(G))$ on $n = |V(G)|$ vertices and $m = |E(G)|$ edges,
+let $d_G(v)$ denote the degree of $v$ in $G$, and call $G$ \emph{$d$-regular} if
+$d_G(v) = d$ for every $v \in V(G)$. We write $\delta(G)$ and $\Delta(G)$ for
+the minimum and maximum degree, and $d_G(u, v)$ for the graph distance (the
+number of edges in a shortest $u, v$-path). The \emph{diameter} of $G$ is
+$$
+\diam(G) \;=\; \max_{u, v \in V(G)} d_G(u, v).
+$$
+For $s \in V(G)$ a \emph{BFS tree rooted at $s$} is any spanning tree of $G$
+obtained by breadth-first search from $s$. Every leaf $v$ of such a tree lies
+at depth $d_G(s, v)$, so the depth of any BFS tree is at most $\diam(G)$.
+
+\subsection{Rainbow connection}
+
+\begin{definition}[Rainbow coloring]\label{def:rainbow}
+An edge coloring of $G$ is a map $c\colon E(G) \to \mathbb{N}$, with no
+properness requirement. A path $P = e_1 e_2 \dots e_\ell$ is called
+\emph{rainbow} (relative to $c$) if $c(e_i) \ne c(e_j)$ for all $i \ne j$.
+The coloring $c$ is a \emph{rainbow coloring} of $G$ if for every $u, v \in V(G)$
+there exists a rainbow $u, v$-path. The \emph{rainbow connection number} is
+$$
+\rc(G) \;:=\; \min\,\bigl\{\, k \in \mathbb{N} : G \text{ admits a rainbow coloring with } k \text{ colors} \,\bigr\}.
+$$
+\end{definition}
+
+The bounds $\diam(G) \le \rc(G) \le |E(G)|$ hold for any connected $G$.
+
+\subsection{Random regular graphs and the configuration model}
+
+\begin{definition}[Uniform random regular graph]
+Fix $d \ge 1$ and let $n$ be sufficiently large that $dn$ is even. Let $\Gnd$
+denote the random graph drawn uniformly from the set of $d$-regular simple
+graphs on vertex set $[n]$.
+\end{definition}
+
+The main analytic tool is the \emph{configuration model} of
+Bollob{\'a}s~\cite{bollobas1980,bollobas2001}. To each vertex $v \in [n]$
+attach $d$ \emph{half-edges} (or \emph{stubs}), then pair the $dn$ half-edges
+uniformly at random into $dn/2$ pairs; each pair becomes an edge of a (possibly
+non-simple) multigraph $G^*_{n,d}$. Conditionally on $G^*_{n,d}$ being simple,
+its distribution coincides with that of $\Gnd$; moreover, for fixed $d$,
+$$
+\Pr[\,G^*_{n,d} \text{ is simple}\,] \;\xrightarrow[n \to \infty]{}\;
+   e^{-(d^2 - 1)/4} \;>\; 0,
+$$
+so any property holding with high probability in $G^*_{n,d}$ holds w.h.p.\ in
+$\Gnd$~\cite{wormald1999}.
+
+We write
+$$
+G_{n, d_1} \oplus G_{n, d_2}
+$$
+for the edge-disjoint union of two independent samples, formalized via the
+configuration model in the standard way (see~\cite{janson1995} and
+\cite{robinsonWormald1994} for the precise construction).
+
+\subsection{Contiguity}
+
+Two sequences $(P_n)$, $(Q_n)$ of probability measures on the same space are
+\emph{contiguous} if for every sequence of events $A_n$,
+$P_n(A_n) \to 0 \iff Q_n(A_n) \to 0$. The key consequence is the transfer of
+\whp statements between contiguous models.
+
+We use the following classical theorems.
+
+\begin{theorem}[Robinson--Wormald~\cite{robinsonWormald1994};
+Janson~\cite{janson1995}]\label{thm:contig}
+Fix integers $d_1, d_2 \ge 1$. Then, along values of $n$ for which
+$n(d_1 + d_2)$ is even, the laws of $G_{n, d_1 + d_2}$ and
+$G_{n, d_1} \oplus G_{n, d_2}$ are contiguous.
+\end{theorem}
+
+In particular, if $A_n$ is a graph property and
+$\Pr[\,G_{n, d_1} \oplus G_{n, d_2} \in A_n\,] \to 1$, then
+$\Pr[\,G_{n, d_1 + d_2} \in A_n\,] \to 1$.
+
+\subsection{Diameter of random regular graphs}
+
+\begin{theorem}[Bollob{\'a}s--Fernandez de la Vega~\cite{bollobas1982}]\label{thm:diam}
+For every fixed $d \ge 3$,
+$$
+\diam(\Gnd) \;=\; \bigl(1 + o(1)\bigr) \frac{\log n}{\log(d-1)}
+\qquad \text{w.h.p.}
+$$
+\end{theorem}
+
+The lower bound is a deterministic Moore-type counting bound (see
+Proposition~\ref{prop:moore} below); the upper bound uses configuration-model
+expansion estimates. We will use both bounds frequently. For convenience,
+the following slight reformulation is what we apply.
+
+\begin{corollary}\label{cor:diam}
+For every fixed $d \ge 3$ and every $\varepsilon > 0$,
+$$
+\diam(\Gnd) \;\le\; (1 + \varepsilon)\, \frac{\log n}{\log(d - 1)}
+\qquad \text{w.h.p.}
+$$
+\end{corollary}
+
+\subsection{Asymptotic conventions}
+
+All asymptotic statements are taken as $n \to \infty$ with $d \ge 3$ held
+fixed (we restrict to $d \ge 6$ in Theorem~\ref{thm:main}). The phrase
+``with high probability'' (abbreviated \whp) means with probability tending
+to $1$ as $n \to \infty$. We use the standard $o(\cdot)$, $O(\cdot)$
+notation.
+
+\subsection{Standing notation for splittings}
+
+For a connected graph $G$ and a pair of connected spanning subgraphs
+$G_1, G_2 \subseteq G$ with $E(G_1) \cup E(G_2) = E(G)$ we use:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item $E_i = E(G_i)$, $E_{12} = E_1 \cap E_2$;
+\item $T_i$ = a fixed BFS spanning tree of $G_i$ rooted at a common vertex
+   $r \in V(G)$;
+\item $\ell_i(v) = d_{G_i}(r, v)$ = the depth of $v$ in $T_i$; thus
+   $\ell_i(v) \le \diam(G_i)$.
+\end{itemize}
+The same conventions extend without change to $k$-tuples $(G_1, \dots, G_k)$.
+
+\subsection{A Moore-type lower bound}
+
+The following deterministic lower bound on the diameter of any regular graph
+is folklore.
+
+\begin{proposition}[Moore bound]\label{prop:moore}
+Let $G$ be a $d$-regular graph on $n \ge 2$ vertices with $d \ge 3$. Then
+$$
+\diam(G) \;\ge\; \frac{\log\bigl((d-2)(n-1)/d\bigr)}{\log(d-1)}.
+$$
+\end{proposition}
+
+\begin{proof}
+Fix $v \in V(G)$ and let $D = \diam(G)$. By induction on the BFS layer,
+$$
+|B_G(v, k)| \;\le\; 1 + d + d(d-1) + \dots + d(d-1)^{k-1}
+   \;=\; 1 + d \cdot \frac{(d-1)^k - 1}{d - 2}.
+$$
+For $k = D$ this ball contains all of $V(G)$, hence
+$1 + d \cdot \tfrac{(d-1)^D - 1}{d-2} \ge n$. Rearranging gives
+$(d-1)^D \ge (d-2)(n-1)/d$, and taking logarithms yields the bound.
+\end{proof}
+
+Together with $\rc(G) \ge \diam(G)$, this gives the universal lower bound
+$\rc(\Gnd) = \Omega(\log n)$ even before invoking Theorem~\ref{thm:diam}.

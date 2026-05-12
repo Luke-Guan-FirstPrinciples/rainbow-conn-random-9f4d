@@ -1,0 +1,148 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The rainbow connection number}
+
+Let $G$ be a finite, connected, simple graph and let $c\colon E(G) \to \mathbb{N}$
+be an edge coloring. A path in $G$ is called \emph{rainbow} (relative to $c$) if
+no two of its edges receive the same color. The coloring $c$ is itself called a
+\emph{rainbow coloring} if every two vertices of $G$ are joined by at least one
+rainbow path. The \emph{rainbow connection number} $\rc(G)$ is the minimum number
+of colors needed in a rainbow coloring; equivalently, $\rc(G)$ is the smallest
+$k$ such that there exists an edge coloring $c\colon E(G) \to [k]$ for which any
+two vertices are joined by a rainbow path.
+
+The parameter $\rc(G)$ was introduced by Chartrand, Johns, McKeon, and
+Zhang~\cite{chartrand2008} with a motivation from secure information
+transmission: edges represent communication channels, colors represent
+encryption keys, and a rainbow path between two parties is a route along which
+no key is reused, so that a single compromised key cannot reveal the entire
+message. The trivial bounds are
+$$
+\diam(G) \;\le\; \rc(G) \;\le\; |E(G)|,
+$$
+where the lower bound holds because a rainbow path of length $\ell$ uses
+$\ell$ distinct colors, and the upper bound holds by coloring all edges
+distinctly. Deciding whether $\rc(G) \le 2$ is already
+NP-complete~\cite{chakraborty2011}, so probabilistic results on random graph
+models are a principal source of clean upper bounds.
+
+\subsection{Random regular graphs}
+
+We write $\Gnd$ for the uniform random $d$-regular graph on the vertex set
+$[n] = \{1, 2, \dots, n\}$, where $d \ge 3$ is fixed and $n \to \infty$ along
+even values of $dn$. The model is standardly analyzed via Bollob{\'a}s's
+\emph{configuration model}~\cite{bollobas2001,wormald1999}; we recall the
+relevant facts in Section~\ref{sec:prelim}.
+
+A classical result of Bollob{\'a}s and Fernandez de la Vega~\cite{bollobas1982}
+asserts that for fixed $d \ge 3$,
+\begin{equation}\label{eq:diam}
+\diam(\Gnd) \;=\; (1 + o(1)) \, \frac{\log n}{\log(d - 1)} \qquad \text{w.h.p.,}
+\end{equation}
+which gives the lower bound
+$$
+\rc(\Gnd) \;\ge\; (1 + o(1))\, \frac{\log n}{\log(d-1)} \qquad \text{w.h.p.}
+$$
+
+Matching upper bounds have been obtained in three stages. Frieze and
+Tsourakakis~\cite{friezeTsourakakis2012} first showed
+$\rc(\Gnd) = O(\log^{2\theta_d} n)$ for $d \ge 4$. Dudek, Frieze, and
+Tsourakakis~\cite{dft2015} improved this to $\rc(\Gnd) = O(\log n)$ for $d \ge 4$
+via a tree-growth argument; Molloy~\cite{molloy2017} extended the bound to
+$d = 3$. Kam\v{c}ev, Krivelevich, and Sudakov~\cite{kks2016} sharpened the
+dependence on $d$, showing that for every $d \ge 5$ there is an absolute
+constant $c > 0$ with
+\begin{equation}\label{eq:kks}
+\rc(\Gnd) \;\le\; c\,\frac{\log n}{\log d} \qquad \text{w.h.p.}
+\end{equation}
+Their argument is via an elegant edge-splitting lemma applied to the
+Robinson--Wormald--Janson contiguity decomposition of
+$\Gnd$~\cite{robinsonWormald1994,janson1995}.
+
+A close inspection of~\cite{kks2016} reveals that the constant in~\eqref{eq:kks}
+can be taken to be approximately $2$, but the precise value has not previously
+been written down in publishable form, and improvements past it have not been
+attempted. Closing the gap between the upper bound~\eqref{eq:kks} and the
+lower bound~\eqref{eq:diam} --- a constant factor of roughly $2$ for large
+$d$ --- is the natural open problem in this area.
+
+\subsection{Main contributions}
+
+We make the constant in~\eqref{eq:kks} explicit and prove that, within the
+splitting framework of~\cite{kks2016}, the constant cannot be improved below
+$2$. Our contributions are as follows.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{(Explicit constant; Theorem~\ref{thm:main}.)} For every fixed
+  $d \ge 6$ and every $\varepsilon > 0$,
+  $$
+  \rc(\Gnd) \;\le\; (2 + \varepsilon)\, \frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}
+  \qquad \text{w.h.p.}
+  $$
+  This makes the previously unspecified constant in~\cite{kks2016}
+  precise.
+
+\item \textbf{(Asymmetric split is suboptimal; Theorem~\ref{thm:asym}.)}
+  Among $2$-splits of $\Gnd$ into edge-disjoint regular subgraphs of degrees
+  $d_1, d_2$ with $d_1 + d_2 = d$ and $d_1, d_2 \ge 3$, the symmetric split
+  $d_1 = \lceil d/2 \rceil$, $d_2 = \lfloor d/2 \rfloor$ is asymptotically
+  optimal for $d \to \infty$. The boundary split $(d-3, 3)$ is strictly
+  worse because the term $1/\log 2$ dominates.
+
+\item \textbf{(Limitations of splitting; Theorem~\ref{thm:ksplit}.)}
+  Using a $k$-split for $k \ge 3$ does not improve the bound: the rainbow
+  path constructed by the splitting method uses only two of the factors. The
+  splitting framework is therefore intrinsically limited to a factor of $2$
+  above the diameter.
+
+\item \textbf{(Empirical evidence; Section~\ref{sec:experiments}.)}
+  We compute $\rc(\Gnd)$ \emph{exactly} for $n \le 10$ and $d \in \{3,4,5\}$
+  via backtracking search with canonical-color symmetry reduction. In $22$ of
+  $23$ instances ($96\%$) we observe $\rc(G) = \diam(G)$; the remaining
+  instance has $\rc - \diam = 1$. Combined with heuristic upper-bound searches
+  for $n$ up to $20$, the data strongly support the conjecture
+  $\rc(\Gnd)/\diam(\Gnd) \to 1$ in probability.
+\end{itemize}
+
+\subsection{Proof techniques}
+
+The main ingredient is the \emph{splitting lemma} (Lemma~\ref{lem:split}):
+if $G$ is the union of two connected, spanning subgraphs $G_1, G_2$ with
+$E(G_1) \cap E(G_2) = \emptyset$, then
+$$
+\rc(G) \;\le\; \diam(G_1) + \diam(G_2).
+$$
+The proof is a clean two-palette BFS construction whose key trick is the use
+of a \emph{common root} for both BFS trees: any pair $u, v$ is connected by
+a rainbow path going from $u$ up the first BFS tree to the root and then down
+the second BFS tree to $v$.
+
+We then sample $\Gnd$ as $G_{n, d_1} \oplus G_{n, d_2}$ via the
+Robinson--Wormald--Janson contiguity (Theorem~\ref{thm:contig}), choose
+$d_1 = \lceil d/2 \rceil$ and $d_2 = \lfloor d/2 \rfloor$ both $\ge 3$, and
+apply~\eqref{eq:diam} to each factor. The sum of the two diameters is
+$(2 + o(1)) \log n / \log(\lfloor d/2 \rfloor - 1)$ with high probability,
+giving Theorem~\ref{thm:main}.
+
+The optimization theorem (Theorem~\ref{thm:asym}) reduces to analyzing
+$$
+f(d_1, d_2) \;:=\; \frac{1}{\log(d_1 - 1)} + \frac{1}{\log(d_2 - 1)}
+$$
+over the integer constraints $d_1 + d_2 = d$ and $d_1, d_2 \ge 3$.
+Comparing $f$ at the symmetric point $(d/2, d/2)$ and the boundary point
+$(d-3, 3)$ shows that the symmetric split is asymptotically better. The
+$k$-split obstruction (Theorem~\ref{thm:ksplit}) is a structural observation
+about the BFS construction: regardless of how many parts $G_i$ are used, only
+two are visited by any individual rainbow path.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation, recalls the configuration model
+and contiguity theorems we use, and records the diameter result of Bollob{\'a}s.
+Section~\ref{sec:main} contains the splitting lemma, the main theorem, the
+asymmetric-split optimization, and the $k$-split obstruction.
+Section~\ref{sec:experiments} reports our computational findings.
+Section~\ref{sec:discussion} discusses the gap between Theorem~\ref{thm:main}
+and the conjectured tight bound $\rc(\Gnd)/\diam(\Gnd) \to 1$, sketches the
+techniques needed to close it, and lists open problems.
+Section~\ref{sec:conclusion} concludes.

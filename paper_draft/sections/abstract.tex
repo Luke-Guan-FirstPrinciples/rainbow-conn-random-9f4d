@@ -1,0 +1,25 @@
+The \emph{rainbow connection number} $\rc(G)$ of a connected graph $G$
+is the smallest number of colors in an edge coloring such that every
+two vertices are joined by a rainbow path (a path with no repeated
+color). For the uniform random $d$-regular graph $\Gnd$ with fixed
+$d \ge 3$, the trivial lower bound $\rc(\Gnd) \ge \diam(\Gnd)
+= (1+o(1)) \log n / \log(d-1)$ has been complemented by the upper bound
+$\rc(\Gnd) \le c \log n / \log d$ of Kam\v{c}ev, Krivelevich, and Sudakov,
+where the constant $c$ has remained unspecified.
+
+We make this constant explicit. Our main result shows that for every
+fixed $d \ge 6$ and every $\varepsilon > 0$,
+$$
+\rc(\Gnd) \;\le\; (2 + \varepsilon)\,
+   \frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}
+   \qquad \text{w.h.p.}
+$$
+The proof uses the edge-splitting lemma combined with the Robinson--Wormald--Janson
+contiguity of $\Gnd$ with edge-disjoint unions of smaller random regular graphs.
+We further show by an optimization argument that within the splitting framework
+the symmetric split is asymptotically optimal, and that a $k$-split for $k \ge 3$
+yields no improvement: the framework is intrinsically limited to ratio $2$.
+We supplement these theoretical results with exact computations: out of $23$
+random regular instances on $n \le 10$ vertices for which $\rc$ was computed
+exactly, $22$ ($96\%$) satisfy $\rc(G) = \diam(G)$, supporting the conjecture
+that $\rc(\Gnd) / \diam(\Gnd) \to 1$ in probability.

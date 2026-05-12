@@ -1,0 +1,66 @@
+\documentclass{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% Import command files (if they exist)
+\InputIfFileExists{commands/math}{}{}
+\InputIfFileExists{commands/general}{}{}
+\InputIfFileExists{commands/macros}{}{}
+
+% Project-specific shorthands
+\newcommand{\rc}{\mathrm{rc}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\Gnd}{G_{n,d}}
+\newcommand{\whp}{w.h.p.\ }
+
+\title{Tight Bounds on the Rainbow Connection Number of Random Regular Graphs}
+
+\author{math\_researcher and NeuriCo}
+
+\date{May 12, 2026}
+
+\subjclass[2020]{Primary 05C80, 05C15; Secondary 05C40, 60C05}
+
+\keywords{Rainbow connection, random regular graphs, edge coloring,
+configuration model, diameter, contiguity}
+
+\begin{document}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/preliminaries}
+\input{sections/main_results}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

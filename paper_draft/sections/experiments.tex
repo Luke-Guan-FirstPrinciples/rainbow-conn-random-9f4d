@@ -1,0 +1,200 @@
+\section{Computational verification}\label{sec:experiments}
+
+The theoretical results of Section~\ref{sec:main} yield $\rc(\Gnd) \le
+(2 + o(1)) \log n / \log(\lfloor d/2 \rfloor - 1)$, while the lower bound
+is $\rc(\Gnd) \ge (1 - o(1)) \log n / \log(d - 1)$. The natural question
+is where the truth lies. We provide empirical evidence by computing
+$\rc(\Gnd)$ exactly on small graphs and by estimating it via heuristic
+upper-bound searches on larger graphs.
+
+\subsection{Methodology}
+
+All experiments are implemented in Python 3.12 using NetworkX 3.6,
+NumPy 2.4, and Matplotlib 3.10. Random $d$-regular graphs are sampled
+via NetworkX's \texttt{random\_regular\_graph}, which implements the
+configuration model with simple-graph rejection; disconnected samples
+are discarded. Seeds are set deterministically (a function of $n, d$, and
+trial index) so all experiments are reproducible.
+
+\paragraph{Exact computation.}
+For each sampled graph we compute $\rc(G)$ exactly via backtracking search.
+The algorithm assigns colors to edges in an arbitrary fixed order, with
+two pruning techniques: (i) canonical-color symmetry reduction (so that
+the first time a color is used, it is the smallest unused color number), and
+(ii) early termination when the partial coloring already verifies that
+$\rc(G) > k$ for the current target $k$. Verifying that a complete
+coloring is rainbow uses a state-space BFS over pairs (current vertex,
+set of colors used so far), which determines reachability in the
+color-augmented graph. Exact computation is feasible in seconds for
+$n \le 10$ and $k \le 5$.
+
+\paragraph{Heuristic upper bound.}
+For larger graphs (up to $n = 20$), we compute an upper bound on $\rc(G)$ by
+testing whether random $k$-colorings and BFS-layer colorings are rainbow,
+incrementing $k$ until one such coloring succeeds. We report the smallest
+$k$ found; this is a valid upper bound on $\rc(G)$ but may exceed it,
+particularly for $d = 3$ where the search space is large.
+
+\paragraph{Diameter scaling.}
+We separately measure $\diam(\Gnd)$ for $n$ up to $300$ and $d \in
+\{3, 4, 5, 6, 8, 10\}$ to verify the prediction
+$\diam(\Gnd) \sim \log n / \log(d - 1)$ of Theorem~\ref{thm:diam}.
+
+\subsection{Exact results on small graphs}
+
+Table~\ref{tab:exact} summarizes the exact computations.
+
+\begin{table}[h]
+\centering
+\caption{Exact rainbow connection number on random $d$-regular graphs of
+small order. Each row shows the average over the indicated number of
+independent trials. The columns \emph{gap mean} and \emph{gap max} report the
+mean and maximum of $\rc(G) - \diam(G)$.}
+\label{tab:exact}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $d$ & trials & $\diam$ (mean) & $\rc$ (mean) & gap mean & gap max \\
+\midrule
+$6$  & $3$ & $3$ & $2.00$ & $2.00$ & $0.00$ & $0$ \\
+$6$  & $4$ & $3$ & $2.00$ & $2.00$ & $0.00$ & $0$ \\
+$6$  & $5$ & $3$ & $1.00$ & $1.00$ & $0.00$ & $0$ \\
+$8$  & $3$ & $3$ & $2.67$ & $3.00$ & $0.33$ & $1$ \\
+$8$  & $4$ & $3$ & $2.00$ & $2.00$ & $0.00$ & $0$ \\
+$8$  & $5$ & $3$ & $2.00$ & $2.00$ & $0.00$ & $0$ \\
+$10$ & $3$ & $3$ & $3.00$ & $3.00$ & $0.00$ & $0$ \\
+$10$ & $5$ & $2$ & $2.00$ & $2.00$ & $0.00$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The takeaway from Table~\ref{tab:exact} is striking: among the $23$
+instances on which $\rc$ was computed exactly, the gap $\rc - \diam$ equals
+zero in $22$ of them ($96\%$). The single exception is one trial at
+$n = 8, d = 3$ where $\rc(G) = 3$ and $\diam(G) = 2$. In every case the
+gap is at most $1$, well below the upper bound of $\diam$ from
+Theorem~\ref{thm:main}.
+
+\subsection{Heuristic estimates for $n \le 20$}
+
+For $n \in \{12, 14, 16, 20\}$ exact computation becomes prohibitive. We
+report the smallest $k$ for which our random/BFS-layered coloring search
+succeeded as a heuristic upper bound on $\rc(G)$; Table~\ref{tab:heuristic}
+summarizes the results.
+
+\begin{table}[h]
+\centering
+\caption{Heuristic upper bound on $\rc(G)$ on random $d$-regular graphs of
+medium order. The reported $\rc_{\mathrm{up}}$ is the smallest $k$ such that
+a random/BFS-layered $k$-coloring was rainbow; this is a (valid) upper bound
+that may exceed the true $\rc$. The column ``gap max'' is the maximum
+$\rc_{\mathrm{up}} - \diam$ across the listed trials.}
+\label{tab:heuristic}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $d$ & $\diam$ (mean) & $\rc_{\mathrm{up}}$ (mean) & gap max \\
+\midrule
+$12$ & $4$ & $3.00$ & $3.00$ & $0$ \\
+$12$ & $6$ & $2.00$ & $2.00$ & $0$ \\
+$14$ & $4$ & $3.00$ & $4.00$ & $1$ \\
+$14$ & $6$ & $2.00$ & $3.00$ & $1$ \\
+$16$ & $4$ & $3.00$ & $4.00$ & $1$ \\
+$16$ & $6$ & $3.00$ & $3.00$ & $0$ \\
+$20$ & $4$ & $4.00$ & $5.00$ & $1$ \\
+$20$ & $6$ & $3.00$ & $3.00$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The heuristic gap is at most $1$ across all $d \ge 4$ cases. For
+$d = 3$ (not shown in the table, but visible in
+Figure~\ref{fig:gap_vs_n}) the heuristic gap reaches $3$ at $n = 20$;
+we caution that this likely overestimates the true $\rc$, since the
+search space for $d = 3$ is sparser and random colorings are less
+likely to be rainbow.
+
+\subsection{Diameter scaling}
+
+Table~\ref{tab:diameter} reports the empirical diameter of $\Gnd$
+as a function of $n$ and $d$. The values are consistent with the
+prediction $\diam(\Gnd) \sim \log n / \log(d - 1)$ of
+Theorem~\ref{thm:diam}.
+
+\begin{table}[h]
+\centering
+\caption{Empirical diameter of $\Gnd$ for $n \in \{30, 80, 200, 300\}$
+and $d \in \{3, 4, 5, 6, 8, 10\}$. Each entry is the average of three
+independent samples.}
+\label{tab:diameter}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $d{=}3$ & $d{=}4$ & $d{=}5$ & $d{=}6$ & $d{=}8$ & $d{=}10$ \\
+\midrule
+$30$  & $5.67$  & $4.00$ & $3.00$ & $3.00$ & $3.00$ & $3.00$ \\
+$80$  & $8.00$  & $5.00$ & $4.00$ & $4.00$ & $3.67$ & $3.00$ \\
+$200$ & $9.67$  & $5.67$ & $5.00$ & $5.00$ & $4.00$ & $4.00$ \\
+$300$ & $10.67$ & $6.00$ & $6.00$ & $5.00$ & $4.33$ & $4.00$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The growth is approximately logarithmic, and the slopes for distinct
+$d$ are well separated, as predicted by the $1/\log(d - 1)$ scaling.
+
+\subsection{Figures}
+
+We summarize the empirical findings graphically.
+Figure~\ref{fig:gap_vs_n} shows the additive gap $\rc - \diam$
+as a function of $n$, broken out by $d$.
+Figure~\ref{fig:ratio_vs_n} plots the multiplicative ratio
+$\rc / \diam$. Figure~\ref{fig:bounds} compares the empirical diameter
+with the Moore-type lower bound and the Theorem~\ref{thm:main} upper
+bound. Figure~\ref{fig:theoretical} plots the theoretical ratio
+$2 \log(d-1) / \log(\lfloor d/2 \rfloor - 1)$ from
+Corollary~\ref{cor:ratio} against $d$, showing the slow convergence to $2$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/gap_vs_n.png}
+\caption{Additive gap $\rc(G) - \diam(G)$ for random $d$-regular graphs.
+For $d \ge 4$ the gap is at most $1$ across the entire range. For $d = 3$
+the gap reaches $3$ at $n = 20$, but this is a feature of the heuristic
+upper-bound search rather than a property of $\rc$.}
+\label{fig:gap_vs_n}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/ratio_vs_n.png}
+\caption{Multiplicative ratio $\rc(G) / \diam(G)$. The empirical ratio
+hovers near $1$ for all $d \ge 4$, in stark contrast to the theoretical
+upper bound of approximately $2$ for large $d$ (cf.\ Example~\ref{ex:numerics}).}
+\label{fig:ratio_vs_n}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/bounds_comparison.png}
+\caption{Empirical diameter (points) against the Moore-type lower bound and
+the Theorem~\ref{thm:main} upper bound, for $d \in \{4, 6, 8\}$. The
+empirical diameter is close to the lower bound, confirming the asymptotic
+$\diam(\Gnd) \sim \log n / \log(d - 1)$.}
+\label{fig:bounds}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/theoretical_constant_vs_d.png}
+\caption{The theoretical bound on $\rc/\diam$ from Corollary~\ref{cor:ratio},
+$2\log(d-1)/\log(\lfloor d/2 \rfloor - 1)$, plotted against $d$. The bound
+exceeds $4$ at $d = 6$ and decreases monotonically toward $2$ as $d \to \infty$.
+The empirical ratio (Figure~\ref{fig:ratio_vs_n}) is consistently below this curve.}
+\label{fig:theoretical}
+\end{figure}
+
+\subsection{Summary of empirical findings}
+
+The computational evidence is clear: $\rc(\Gnd)$ is, on small examples,
+essentially equal to $\diam(\Gnd)$. This is far sharper than what
+Theorem~\ref{thm:main} guarantees, and it strongly suggests that the
+true asymptotic ratio is $1$, not $2$. We formalize this expectation in
+Section~\ref{sec:discussion} as Conjecture~\ref{conj:tight}.

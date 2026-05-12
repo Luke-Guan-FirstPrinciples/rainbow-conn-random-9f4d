@@ -1,0 +1,173 @@
+\section{Discussion and open problems}\label{sec:discussion}
+
+The combined effect of Theorem~\ref{thm:main} and Proposition~\ref{prop:lower}
+is a sandwich on $\rc(\Gnd)$ that pins the order of magnitude to
+$\Theta(\log n)$ and the dependence on $d$ to within a factor of $2$.
+Theorem~\ref{thm:ksplit} shows that this gap is intrinsic to the splitting
+paradigm. Closing it requires a fundamentally different approach.
+
+\subsection{The conjectural tight bound}
+
+The empirical evidence of Section~\ref{sec:experiments} suggests that the
+true asymptotic ratio is $1$. We record the following two conjectures.
+
+\begin{conjecture}[Tight constant]\label{conj:tight}
+For every fixed $d \ge 3$,
+$$
+\frac{\rc(\Gnd)}{\diam(\Gnd)} \;\xrightarrow{\;\mathrm{p}\;}\; 1
+\qquad \text{as } n \to \infty.
+$$
+\end{conjecture}
+
+\begin{conjecture}[Additive gap]\label{conj:additive}
+For every fixed $d \ge 3$ there is a constant $C = C(d) > 0$ such that, with
+high probability,
+$$
+\rc(\Gnd) - \diam(\Gnd) \;\le\; C.
+$$
+\end{conjecture}
+
+Conjecture~\ref{conj:tight} is the natural multiplicative tightening of
+Theorem~\ref{thm:main}; Conjecture~\ref{conj:additive} is its much stronger
+additive analogue. The additive analogue is in the spirit of the
+\emph{hitting-time} result of Heckel and
+Riordan~\cite{heckelRiordan2012} for $\rc(G(n, p)) = 2$, which asserts
+that, in the random graph process, the first time $\rc(G) \le 2$
+coincides with the first time $\diam(G) \le 2$. A regular analogue would
+read: $\rc(\Gnd)$ is, up to a $d$-dependent constant, equal to the
+diameter.
+
+\subsection{Why the splitting framework caps at ratio $2$}
+
+The splitting lemma takes the \emph{sum} of two diameters. Any
+edge-disjoint $2$-split of $\Gnd$ into regular subgraphs forces each
+factor to be a random regular graph of degree at most $\lceil d/2 \rceil$.
+The diameter of such a factor is at least $\log n / \log(d/2 - 1)$ by
+the lower bound of Theorem~\ref{thm:diam}, so the sum is at least
+$(2 + o(1)) \log n / \log(d/2)$. As shown in Theorem~\ref{thm:ksplit},
+considering $k$-splits for $k \ge 3$ gives no improvement, since the
+rainbow path constructed by the BFS-tree method uses tree edges from
+only two of the factors.
+
+The structural reason is straightforward: each tree edge contributes a
+\emph{single} color, and there are $\diam(G_1) + \diam(G_2)$ tree edges
+along the longest concatenated path. To bring the constant below $2$, one
+would need to either:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item arrange that the two BFS paths share a substantial number of
+   colors (rather than using disjoint palettes), or
+\item abandon BFS trees entirely and construct rainbow paths through a
+   genuinely random coloring.
+\end{itemize}
+
+\subsection{Possible routes to ratio $1 + o(1)$}
+
+We outline three directions, in increasing order of difficulty.
+
+\paragraph{(R1) Sharing colors across the split.}
+A more careful coloring of $G_1, G_2$ might allow each color to appear
+in \emph{both} palettes simultaneously, provided that the resulting BFS
+paths still have pairwise distinct colors. This is a constrained
+list-coloring problem on the auxiliary graph whose vertices are pairs
+(tree edge of $G_1$, BFS depth) and (tree edge of $G_2$, BFS depth). A
+positive answer would lower the constant from $2$ to a value $< 2$, but
+ruling out a full match to $1 + o(1)$ may require additional ideas.
+
+\paragraph{(R2) Second-moment method on random colorings.}
+Heckel and Riordan~\cite{heckelRiordan2013} obtained the sharp threshold
+for $\rc \le r$ in $G(n, p)$ by computing the second moment of the number
+of pairs that fail to be rainbow-connected when the edges are colored
+uniformly at random with $r$ colors. Adapting this to $\Gnd$ requires
+careful management of dependencies through the configuration-model pairing.
+The key estimate
+$\Pr[c(e_1) = c(e_2) \mid \text{rest of coloring}] \approx 1/r$
+that drives the calculation in~\cite{heckelRiordan2013} survives in the
+configuration model up to negligible error, but the rainbow-path count
+involves overlapping path systems whose joint distribution is delicate.
+
+\paragraph{(R3) Tree-growth refinement.}
+The argument of Dudek, Frieze, and Tsourakakis~\cite{dft2015} grows BFS
+trees of size $n^{c}$ from each endpoint $u, v$ until they are connected
+by a random matching. Their hidden constant is large, but the constant is
+not the obstruction: with sharper concentration on the size of rainbow-prunable
+subtrees, one could in principle obtain a multiplicative constant $1 + o(1)$.
+The bottleneck is the $r = 3$ obstruction
+(\cite[Lemma~2]{dft2015}), which yields only $\Theta(2^L)$ rainbow leaf
+pairs rather than $\Theta(2^{2L})$; for general $d \ge 4$ this is
+suboptimal but not catastrophic.
+
+We believe that route (R2) is the most promising for an unconditional
+result.
+
+\subsection{Comparison with the Erd\H{o}s--R\'enyi case}
+
+For $G(n, p)$ near the connectivity threshold,
+Frieze and Tsourakakis~\cite{friezeTsourakakis2012} proved
+$\rc(G(n,p)) \sim \max\{Z_1(G), \diam(G)\}$, where $Z_1$ is the number
+of degree-$1$ vertices. In the random regular graph, $Z_1 = 0$
+deterministically, so the analogous prediction is
+$\rc(\Gnd) \sim \diam(\Gnd)$, which is exactly
+Conjecture~\ref{conj:tight}. Thus the conjecture is consistent with what
+one knows in the binomial case.
+
+\subsection{Surprises}
+
+Two findings deserve highlighting.
+
+\paragraph{Symmetric beats asymmetric.}
+One might naively expect that splitting $\Gnd$ as $G_{n, d-3} \oplus G_{n, 3}$
+--- pushing most of the degree into a single dense factor whose diameter
+is small --- would give a tighter bound. Theorem~\ref{thm:asym} shows the
+opposite: because $1/\log 2 \approx 1.44$ is a fixed constant and dominates
+the $1/\log(d-4)$ term as $d$ grows, the boundary split is asymptotically
+much worse than the symmetric one.
+
+\paragraph{Near-perfect empirical ratio.}
+We did not expect that $\rc(G) = \diam(G)$ in $96\%$ of exactly-solved
+instances. The theoretical bound of $2$ is in the worst-case spirit:
+the splitting argument constructs a specific coloring, and that coloring
+can be very wasteful. The true $\rc$, optimized over all colorings, is
+nearly always at the floor. This is consistent with
+Conjecture~\ref{conj:tight} and arguably evidence for
+Conjecture~\ref{conj:additive}.
+
+\subsection{Limitations}
+
+Our results have the following limitations.
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Splitting framework cap.} Theorem~\ref{thm:main} caps at
+   ratio $2$, and Theorem~\ref{thm:ksplit} shows this is intrinsic. The
+   conjectural ratio $1 + o(1)$ is beyond reach by these methods.
+\item \emph{Small $d$.} Theorem~\ref{thm:main} requires $d \ge 6$ so that
+   the symmetric split yields two regular factors of degree at least $3$.
+   For $d \in \{3, 4, 5\}$, the bound is delivered by~\cite{dft2015,kks2016,molloy2017}
+   via different (and less explicit) arguments.
+\item \emph{Small-$n$ computational scope.} Exact computation of $\rc$ is
+   NP-hard~\cite{chakraborty2011}; we verified exactly only for $n \le 10$,
+   $d \le 5$. For $n > 10$ we report heuristic upper bounds, which may
+   overestimate the true $\rc$. An integer-programming approach could
+   extend the exactly-solvable range to roughly $n \le 30$.
+\item \emph{Cited classical results.} We treat Theorem~\ref{thm:diam}
+   (diameter of $\Gnd$) and Theorem~\ref{thm:contig} (contiguity) as
+   black boxes. The proofs are several pages each and standard; see
+   \cite{bollobas1982,bollobas2001,janson1995,wormald1999}.
+\end{enumerate}
+
+\subsection{Open problems}
+
+We collect the principal open questions raised by this work.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Prove or disprove Conjecture~\ref{conj:tight}: is $\rc(\Gnd)/\diam(\Gnd)
+  \to 1$ in probability for every fixed $d \ge 3$?
+\item Prove or disprove Conjecture~\ref{conj:additive}: is $\rc(\Gnd) -
+  \diam(\Gnd)$ bounded in $n$, for fixed $d$?
+\item Determine the exact value of the hidden constant in the
+  Dudek--Frieze--Tsourakakis bound~\cite{dft2015}; is it $1$, $2$, or
+  somewhere in between?
+\item Establish a deterministic, constructive rainbow coloring of $\Gnd$
+  matching $\diam(\Gnd)$ up to lower-order terms, in place of the
+  probabilistic colorings used in all current proofs.
+\item Extend the analysis to $d = d(n) \to \infty$ via Kim--Vu
+  sandwiching, or compute $\rc(\Gnd)$ for the dense regime $d = n^{c}$.
+\end{enumerate}

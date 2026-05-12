@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/rainbow-conn-random-9f4d/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/rainbow-conn-random-9f4d/literature_review.md",
+        "resources_catalog": "/workspaces/rainbow-conn-random-9f4d/resources.md",
+        "papers_dir": "/workspaces/rainbow-conn-random-9f4d/papers",
+        "code_dir": "/workspaces/rainbow-conn-random-9f4d/code"
+      },
+      "log_file": "/workspaces/rainbow-conn-random-9f4d/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/rainbow-conn-random-9f4d/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 801.6918179988861
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 778.12482213974,
+      "log_file": "/workspaces/rainbow-conn-random-9f4d/logs/execution_claude.log",
+      "transcript_file": "/workspaces/rainbow-conn-random-9f4d/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/rainbow-conn-random-9f4d"
+}

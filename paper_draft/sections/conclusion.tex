@@ -1,0 +1,40 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We have proved an explicit upper bound on the rainbow connection number
+of the random $d$-regular graph for fixed $d \ge 6$: with high
+probability,
+$$
+\rc(\Gnd) \;\le\; (2 + o(1))\,\frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}.
+$$
+This is the first version of the Kam\v{c}ev--Krivelevich--Sudakov bound
+with a fully explicit multiplicative constant.
+
+Three further observations followed.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Optimality of the symmetric split (Theorem~\ref{thm:asym}).}
+   Among $2$-splits with $d_1, d_2 \ge 3$, the symmetric choice $d_1 \approx
+   d_2 \approx d/2$ minimizes the resulting upper bound for all $d \ge 16$,
+   and the boundary split $(d-3, 3)$ is strictly worse asymptotically.
+\item \emph{$k$-splits give nothing better (Theorem~\ref{thm:ksplit}).}
+   For any $k \ge 3$, a $k$-split decomposition of $\Gnd$ yields only the
+   $2$-split bound, since the rainbow path constructed by the BFS-tree
+   method uses tree edges from only two factors.
+\item \emph{Empirical near-equality (Section~\ref{sec:experiments}).}
+   In $22$ of $23$ instances where $\rc$ was computed exactly, we observed
+   $\rc(G) = \diam(G)$. This strongly suggests that the true asymptotic
+   ratio is $1$, not $2$, and motivates Conjecture~\ref{conj:tight}.
+\end{itemize}
+
+The principal open problem left by this work is to prove that
+$\rc(\Gnd)/\diam(\Gnd) \to 1$ in probability. We have argued that the
+splitting paradigm cannot accomplish this and that a Heckel--Riordan-style
+second-moment argument adapted to the configuration model is the most
+likely route.
+
+Even before such a refinement, the practical implication is clear: in
+applications where random regular graphs model communication networks
+(as in the original motivation of Chartrand
+et al.~\cite{chartrand2008}), the number of keys needed to ensure
+rainbow connectivity is $\Theta(\log n / \log(d - 1))$, with a constant
+that is at most $2$ and conjecturally exactly $1$. A logarithmic number
+of keys --- much fewer than the number $n$ of nodes --- suffices.

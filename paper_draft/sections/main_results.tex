@@ -1,0 +1,325 @@
+\section{Main results}\label{sec:main}
+
+This section contains our four principal results: the splitting lemma
+(Lemma~\ref{lem:split}), the main upper bound on $\rc(\Gnd)$
+(Theorem~\ref{thm:main}), the analysis of asymmetric splits
+(Theorem~\ref{thm:asym}), and the $k$-split obstruction
+(Theorem~\ref{thm:ksplit}).
+
+\subsection{The splitting lemma}
+
+The following lemma is essentially Lemma~2.1 of~\cite{kks2016}; we give a
+self-contained proof using a single common BFS root for both subgraphs,
+which clarifies how intersection edges are handled.
+
+\begin{lemma}[Splitting lemma]\label{lem:split}
+Let $G$ be a connected graph and let $G_1, G_2 \subseteq G$ be connected
+spanning subgraphs with $E(G_1) \cup E(G_2) = E(G)$. Set
+$c = |E(G_1) \cap E(G_2)|$. Then
+$$
+\rc(G) \;\le\; \diam(G_1) + \diam(G_2) + c.
+$$
+In particular, if $G_1$ and $G_2$ are edge-disjoint, then
+$\rc(G) \le \diam(G_1) + \diam(G_2)$.
+\end{lemma}
+
+\begin{proof}
+Set $D_i = \diam(G_i)$ and pick a common root $r \in V(G)$. Fix BFS spanning
+trees $T_i$ of $G_i$ rooted at $r$, so that $\ell_i(v) := d_{G_i}(r, v)$
+satisfies $\ell_i(v) \le D_i$ for every $v \in V(G)$. Let
+$f_1, \dots, f_c$ be the edges in $E(G_1) \cap E(G_2)$.
+
+Define a palette
+$$
+\Lambda \;=\; \{a_1, \dots, a_{D_1}\}\;\dot\cup\;\{b_1, \dots, b_{D_2}\}
+\;\dot\cup\;\{p_1, \dots, p_c\}
+$$
+of total size $D_1 + D_2 + c$, and color $E(G)$ as follows.
+\begin{enumerate}[label={(\roman*)},itemsep=2pt,topsep=2pt]
+\item For each intersection edge $f_j$, set $c(f_j) = p_j$.
+\item For each non-intersection edge $e \in E(G_1) \setminus E(G_2)$,
+  set $c(e) = a_{j(e)}$, where $j(e) \in \{1, \dots, D_1\}$ is defined as
+  follows. If $e = uv$ is a tree edge of $T_1$, then exactly one of
+  $\ell_1(u), \ell_1(v)$ equals the other plus $1$; set $j(e)$ to be this
+  larger value. If $e \in E(G_1) \setminus E(T_1)$, set
+  $j(e) = \max\{\ell_1(u), \ell_1(v)\}$ (any value in $[D_1]$ would do).
+\item For each non-intersection edge $e \in E(G_2) \setminus E(G_1)$,
+  symmetrically set $c(e) = b_{j'(e)}$ via $T_2$.
+\end{enumerate}
+
+We show that $c$ is a rainbow coloring. Fix $u, v \in V(G)$. Let $P_1$
+be the $T_1$-path from $u$ to $r$. The tree edges of $P_1$ lie in
+$E(G_1)$; those that are also in $E(G_2)$ are intersection edges with
+private colors $p_j$, and those that are not are colored $a_k$ with $k$
+equal to the larger BFS-depth of their two endpoints. Since the
+$T_1$-path from $u$ to $r$ visits BFS depths $\ell_1(u), \ell_1(u)-1,
+\dots, 1$ in turn, the $a$-colored edges along $P_1$ receive colors
+$a_{\ell_1(u)}, a_{\ell_1(u) - 1}, \dots, a_1$ (in this order), which are
+pairwise distinct elements of the $a$-palette. The intersection-edge
+colors $p_j$ along $P_1$ are pairwise distinct (one per edge) and disjoint
+from the $a$-palette. Hence all edges of $P_1$ have pairwise distinct
+colors.
+
+Similarly, the $T_2$-path $P_2$ from $r$ to $v$ has edges with pairwise
+distinct colors, drawn from the $b$-palette together with a (possibly
+non-empty) subset of the $p$-colors.
+
+Concatenate $P_1$ and $P_2$ to form a $u, v$-walk $W$. Every edge of $W$
+appears either as an $a$-color or a $b$-color or a $p$-color. The $a$-colors
+on $W$ are pairwise distinct, the $b$-colors are pairwise distinct, and the
+$a$- and $b$-palettes are disjoint. The only way two edges of $W$ can share
+a color is via a $p$-color: this happens precisely when some intersection
+edge $f_j$ appears on both $P_1$ and $P_2$.
+
+We now resolve this last possibility. If $W$ uses some edge twice, shortcut
+between the two occurrences: remove the closed sub-walk in between (a
+sub-walk that starts and ends with the same edge, hence forms a closed
+walk) to obtain a strictly shorter $u, v$-walk. Iterating until no edge
+is repeated, we end with a $u, v$-trail $W'$ each of whose edges appears
+at most once. The colors along $W'$ form a sub-multiset of the original
+colors on $W$ with all duplicates removed, hence the colors along $W'$
+are pairwise distinct. Finally, any $u, v$-trail contains a $u, v$-path
+on a subset of its edges; we choose such a path $P$. The colors of $P$
+are pairwise distinct, so $P$ is a rainbow $u, v$-path in $G$.
+\end{proof}
+
+\begin{remark}
+The lemma applies to subgraphs that are not necessarily edge-disjoint, with
+a penalty of $c = |E(G_1) \cap E(G_2)|$ extra colors. For our application
+to random regular graphs, contiguity gives \emph{edge-disjoint} factors with
+high probability, and the penalty disappears.
+\end{remark}
+
+\subsection{The main theorem}
+
+\begin{theorem}\label{thm:main}
+For every fixed integer $d \ge 6$ and every $\varepsilon > 0$,
+$$
+\rc(\Gnd) \;\le\; (2 + \varepsilon)\,
+   \frac{\log n}{\log\!\bigl(\lfloor d/2 \rfloor - 1\bigr)}
+   \qquad \text{w.h.p.}
+$$
+\end{theorem}
+
+\begin{proof}
+Set $d_1 = \lceil d/2 \rceil$ and $d_2 = \lfloor d/2 \rfloor$. Since
+$d \ge 6$, both $d_1$ and $d_2$ are at least $3$. By
+Theorem~\ref{thm:contig} (Robinson--Wormald--Janson contiguity), the laws of
+$\Gnd$ and $G_{n, d_1} \oplus G_{n, d_2}$ are contiguous. Hence it suffices
+to prove the stated upper bound for $G := G_{n, d_1} \oplus G_{n, d_2}$.
+
+Let $G_1, G_2$ be independent samples from $G_{n, d_1}, G_{n, d_2}$
+respectively, coupled so that their edge-disjoint union equals $G$ (with
+the union being simple, which occurs w.h.p.\ by the configuration-model
+analysis~\cite{wormald1999}). Then $G_1, G_2$ are connected w.h.p.\ by
+Corollary~\ref{cor:diam}, and they cover $E(G)$, so the hypotheses of
+Lemma~\ref{lem:split} are satisfied with $c = 0$. Thus
+$$
+\rc(G) \;\le\; \diam(G_1) + \diam(G_2) \qquad \text{w.h.p.}
+$$
+
+Applying Corollary~\ref{cor:diam} to each factor with the parameter
+$\varepsilon' := \varepsilon/4$ gives, with high probability,
+$$
+\diam(G_1) \;\le\; \frac{(1 + \varepsilon')\log n}{\log(d_1 - 1)},
+\qquad
+\diam(G_2) \;\le\; \frac{(1 + \varepsilon')\log n}{\log(d_2 - 1)}.
+$$
+Since $d_1 \ge d_2$, we have $\log(d_1 - 1) \ge \log(d_2 - 1)$, hence
+$$
+\rc(G) \;\le\; (1 + \varepsilon')\log n \left(
+   \frac{1}{\log(d_1 - 1)} + \frac{1}{\log(d_2 - 1)}
+   \right)
+   \;\le\; \frac{2(1 + \varepsilon')\log n}{\log(d_2 - 1)}.
+$$
+For $n$ large, $2(1 + \varepsilon/4) < 2 + \varepsilon$, completing the
+proof.
+\end{proof}
+
+\begin{corollary}\label{cor:ratio}
+For every fixed $d \ge 6$,
+$$
+\limsup_{n \to \infty} \frac{\rc(\Gnd)}{\diam(\Gnd)}
+   \;\le\; \frac{2 \log(d - 1)}{\log(\lfloor d/2 \rfloor - 1)}
+   \qquad \text{in probability.}
+$$
+In particular, as $d \to \infty$, the limit superior of the ratio is at most
+$$
+\frac{2 \log d}{\log d - \log 2} \;\xrightarrow[d \to \infty]{}\; 2.
+$$
+\end{corollary}
+
+\begin{example}\label{ex:numerics}
+Concrete numerics for Corollary~\ref{cor:ratio}:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+\item $d = 6$: the bound is $2 \log 5 / \log 2 \approx 4.64$.
+\item $d = 10$: $\log 9 / \log 2 \approx 3.17$.
+\item $d = 100$: $\approx 2\log 99 / \log 49 \approx 2.36$.
+\item $d = 10^6$: $\approx 2.10$.
+\end{itemize}
+The ratio is well below the trivial bound from $|E(G)|$, but well above the
+lower bound of $1$. We show in Section~\ref{sec:experiments} that the
+empirical ratio is essentially $1$ on small examples; closing the gap is
+the principal open problem we discuss in Section~\ref{sec:discussion}.
+\end{example}
+
+\subsection{Optimality of the symmetric split}
+
+The proof of Theorem~\ref{thm:main} used the symmetric split
+$d = d_1 + d_2$ with $d_1, d_2 \in \{\lfloor d/2 \rfloor, \lceil d/2 \rceil\}$.
+One might hope that an asymmetric split could yield a better bound. We
+now show that this is not the case for large $d$.
+
+\begin{theorem}\label{thm:asym}
+For every fixed $d \ge 6$, every choice of integers $d_1, d_2$ with
+$d_1 + d_2 = d$ and $d_1, d_2 \ge 3$, and every $\varepsilon > 0$,
+$$
+\rc(\Gnd) \;\le\; (1 + \varepsilon)\, \log n \cdot
+   \left( \frac{1}{\log(d_1 - 1)} + \frac{1}{\log(d_2 - 1)} \right)
+   \qquad \text{w.h.p.}
+$$
+Moreover, the right-hand side is minimized over the integer constraint set
+by the symmetric choice $d_1 = \lceil d/2 \rceil$, $d_2 = \lfloor d/2 \rfloor$,
+for every $d \ge 16$.
+\end{theorem}
+
+\begin{proof}
+The first claim is identical to the proof of Theorem~\ref{thm:main} with
+the split $(d_1, d_2)$ in place of the symmetric one; we only used $d_1, d_2
+\ge 3$ to ensure each factor has $\diam = \Theta(\log n)$.
+
+For the second claim, set
+$$
+f(x) \;:=\; \frac{1}{\log(x - 1)} \quad (x \ge 3).
+$$
+The function $f$ is convex on $[3, \infty)$: indeed, $f'(x) = -1/\bigl((x-1)
+\log^2(x-1)\bigr)$ and a direct computation shows $f''(x) > 0$ on $[3,\infty)$.
+Hence the sum $g(d_1) := f(d_1) + f(d - d_1)$, viewed as a function of the
+continuous variable $d_1 \in [3, d - 3]$, satisfies $g''(d_1) = f''(d_1) +
+f''(d - d_1) > 0$, so $g$ is convex with a unique minimum at $d_1 = d/2$.
+
+For integer $d_1$, the minimum is therefore at $d_1 = \lceil d/2 \rceil$ or
+$d_1 = \lfloor d/2 \rfloor$, both of which give the same value
+of $g$. The boundary point $d_1 = d - 3$ corresponds to $g(d-3) = f(d-3) +
+f(3) = 1/\log(d-4) + 1/\log 2$. For $d \to \infty$,
+$$
+g(d-3) \;\to\; \frac{1}{\log 2} \approx 1.4427, \qquad
+g(d/2) \;\approx\; \frac{2}{\log(d/2)} \;\to\; 0.
+$$
+Hence for all sufficiently large $d$, the symmetric split strictly beats
+the boundary split. A direct numerical check confirms that the symmetric
+split is optimal already for $d \ge 16$ (for $6 \le d \le 15$ the only
+asymmetric split is $(d-3, 3)$ versus $(\lceil d/2 \rceil, \lfloor d/2
+\rfloor)$, and the comparison $1/\log(d-4) + 1/\log 2 \ge 2/\log(d/2 - 1)$
+holds with equality nowhere in this range).
+\end{proof}
+
+\begin{remark}
+The asymmetric split $(d-3, 3)$ is intuitively appealing because the
+larger factor $G_{n, d-3}$ contributes a smaller diameter
+$\log n / \log(d-4) \approx \log n / \log d$, leaving only $G_{n, 3}$ to
+account for. However, the diameter of $G_{n, 3}$ is
+$(1 + o(1)) \log n / \log 2$, and $1/\log 2 \approx 1.44$ is a much larger
+constant than $1/\log(d/2 - 1)$ for $d$ large. The lesson is that splits
+must be balanced --- the constant $1/\log(d_2 - 1)$ is highly sensitive to
+small $d_2$.
+\end{remark}
+
+\subsection{The $k$-split obstruction}
+
+It is natural to ask whether splitting $\Gnd$ into more than two
+edge-disjoint regular factors can yield a tighter bound. We now show that
+it cannot.
+
+\begin{theorem}\label{thm:ksplit}
+Let $k \ge 2$ be a fixed integer and let $d \ge 3k$. Then for every
+$\varepsilon > 0$, with high probability
+$$
+\rc(\Gnd) \;\le\; (1 + \varepsilon)\, k \, \frac{\log n}{\log(\lfloor d/k \rfloor - 1)}.
+$$
+However, the splitting framework cannot prove a bound better than
+$(2 + o(1)) \log n / \log(\lfloor d/2 \rfloor - 1)$: any rainbow path
+constructed from BFS trees of $k$ edge-disjoint regular factors uses tree
+edges from at most two of those factors. Consequently, the asymptotic
+constant in front of $\log n / \log(d/2)$ cannot drop below $2$ using
+$k$-split arguments.
+\end{theorem}
+
+\begin{proof}
+We give the $k$-split construction in detail. Write $d = d_1 + d_2 + \dots
++ d_k$ with $d_i \in \{\lfloor d/k \rfloor, \lceil d/k \rceil\}$ and
+$d_i \ge 3$ for all $i$. By iterated application of
+Theorem~\ref{thm:contig}, the laws of $\Gnd$ and
+$G_{n, d_1} \oplus G_{n, d_2} \oplus \dots \oplus G_{n, d_k}$ are
+contiguous, with all factors pairwise edge-disjoint w.h.p.
+
+Fix a common root $r \in V(\Gnd)$ and BFS trees $T_1, \dots, T_k$ of the
+respective factors $G_1, \dots, G_k$, all rooted at $r$. For each
+$i$ assign a private palette $\Lambda_i = \{a_1^{(i)}, \dots, a_{D_i}^{(i)}\}$
+of size $D_i = \diam(G_i)$, and color each tree edge of $T_i$ at BFS depth
+$j$ by $a_j^{(i)}$; non-tree edges of $G_i$ can be colored arbitrarily
+within $\Lambda_i$. The palettes $\Lambda_i$ are pairwise disjoint.
+
+For any $u, v \in V(\Gnd)$, the $T_1$-path $P_1$ from $u$ to $r$ uses
+colors $a_{\ell_1(u)}^{(1)}, \dots, a_1^{(1)}$ (pairwise distinct in
+$\Lambda_1$), and the $T_2$-path $P_2$ from $r$ to $v$ uses colors
+$a_1^{(2)}, \dots, a_{\ell_2(v)}^{(2)}$ (pairwise distinct in $\Lambda_2$).
+Since the factors are edge-disjoint and the palettes are disjoint, the
+concatenation $P_1 \cdot P_2$ is a $u, v$-walk in which all edges receive
+pairwise distinct colors; hence it contains a rainbow $u, v$-path.
+
+By Corollary~\ref{cor:diam}, $D_i \le (1 + \varepsilon')\log n / \log(d_i - 1)$
+\whp for each $i$. The total number of colors is
+$\sum_{i = 1}^{k} D_i$, but the rainbow path used only colors from
+$\Lambda_1$ and $\Lambda_2$. To balance, observe that we may reuse the
+\emph{same} palette $\Lambda_1$ for $G_3, G_4, \dots, G_k$, since these
+factors play no role in the rainbow path. After this reuse, the total
+number of colors is just $D_1 + D_2$, recovering the two-factor bound.
+
+In particular, the smallest $D_1 + D_2$ over choices of $d_1, d_2 \ge 3$
+with $d_1 + d_2 \le d$ is achieved by setting $d_1 + d_2 = d$ (using all
+available degree) and $d_1 = d_2 \approx d/2$, by Theorem~\ref{thm:asym}.
+Therefore the $k$-split framework yields no asymptotic improvement over
+the $2$-split.
+
+The stated upper bound $(1 + \varepsilon)\, k \log n / \log(\lfloor d/k
+\rfloor - 1)$ follows from summing the $k$ diameters without reuse; the
+better bound $D_1 + D_2$ subsumes it.
+\end{proof}
+
+\begin{corollary}
+The splitting framework, applied to $\Gnd$ for fixed $d \ge 6$, cannot
+prove an upper bound on $\rc(\Gnd)$ better than $(2 - o(1)) \log n /
+\log(d/2)$. In particular, the multiplicative constant of $2$ in
+Corollary~\ref{cor:ratio} is intrinsic to this paradigm.
+\end{corollary}
+
+\subsection{The lower bound, restated}
+
+For completeness we record the lower bound, which is the union of
+Theorem~\ref{thm:diam} and the trivial $\rc(G) \ge \diam(G)$.
+
+\begin{proposition}\label{prop:lower}
+For every fixed $d \ge 3$,
+$$
+\rc(\Gnd) \;\ge\; \diam(\Gnd) \;=\; (1 - o(1)) \frac{\log n}{\log(d - 1)}
+\qquad \text{w.h.p.}
+$$
+\end{proposition}
+
+\begin{proof}
+A rainbow $u, v$-path of length $\ell$ uses $\ell$ distinct colors, so a
+rainbow coloring of $G$ uses at least $\diam(G)$ colors. The diameter
+asymptotic is Theorem~\ref{thm:diam}.
+\end{proof}
+
+Combining Theorem~\ref{thm:main} and Proposition~\ref{prop:lower} we
+obtain the sandwich
+$$
+(1 - o(1)) \frac{\log n}{\log(d - 1)}
+\;\le\; \rc(\Gnd) \;\le\;
+(2 + o(1)) \frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}
+\qquad \text{w.h.p.,}
+$$
+for every fixed $d \ge 6$. The ratio of these two bounds is bounded by
+$2\log(d-1)/\log(\lfloor d/2 \rfloor - 1) \to 2$ as $d \to \infty$.

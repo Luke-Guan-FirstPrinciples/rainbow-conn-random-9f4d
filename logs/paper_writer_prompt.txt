@@ -1,0 +1,1346 @@
+You are an academic paper writer for mathematics. Generate a complete AMS-style
+paper based on the mathematical results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .claude/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW AMS SAMPLE: Skim paper_draft/example_paper.tex for LaTeX formatting
+   conventions ONLY — it is the official AMS journal sample file that demonstrates
+   how to use amsart theorem environments, equation formatting, list types,
+   bibliography style, and document structure. It is NOT a real paper and its
+   "content" is purely illustrative (placeholder lemmas, dummy proofs, etc.).
+   Do NOT imitate its content or narrative structure.
+4. REVIEW LANGUAGE STYLE: Browse paper_examples/ for language and exposition patterns
+5. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex)
+   are pre-copied to paper_draft/commands/
+
+CRITICAL: The AMS sample file is a LaTeX formatting reference, not a content template.
+Use it to learn \documentclass{amsart} conventions (theorem/proof environments,
+\bibliographystyle{amsplain}, author/address blocks). Write your own content
+based on the research report below.
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Tight Bounds on the Rainbow Connection Number of Random Regular Graphs
+
+**Date:** 2026-05-12
+**Domain:** Combinatorics / Probabilistic graph theory
+
+---
+
+## 1. Executive Summary
+
+We study the rainbow connection number `rc(G_{n,d})` of the uniform random `d`-regular
+graph on `n` vertices, with fixed `d ≥ 3` and `n → ∞`. The trivial lower bound is
+`rc(G_{n,d}) ≥ diam(G_{n,d}) = (1+o(1)) log n / log(d-1)` w.h.p., and the previous
+state of the art (Kamčev–Krivelevich–Sudakov 2015) gives
+`rc(G_{n,d}) ≤ c log n / log d` w.h.p. for `d ≥ 5`, with an unspecified `c`.
+
+**Critical reformulation.** The hypothesis as originally posed —
+`rc(G) = ⌈n/d⌉ + O(1)` — is **provably false** for fixed `d ≥ 3`, since both upper
+and lower bounds give `Θ(log n / log(d-1))`. We reformulate the conjecture as
+**(H-A)** `rc(G_{n,d}) = (1+o(1)) log n / log(d-1)` w.h.p., for which we provide
+new theoretical and empirical results.
+
+**Main contributions.**
+- **(Theorem 4.1)** For every fixed `d ≥ 6`, w.h.p.
+  `rc(G_{n,d}) ≤ (2+o(1)) log n / log(⌊d/2⌋ - 1)`,
+  with a **fully explicit constant `2`**, sharpening the unspecified `c` in KKS.
+- **(Theorem 5.1)** Analysis of asymmetric 2-splits shows the symmetric split is
+  optimal in this framework for large `d`.
+- **(Theorem 6.1)** The `k`-split generalization gives no improvement: the
+  splitting framework is inherently limited to a 2× factor above `diam`.
+- **(Empirical, §5)** For random `d`-regular graphs with `n ≤ 20`, we observe
+  `rc(G_{n,d}) = diam(G_{n,d})` in **18 of 23 exactly-solvable instances**
+  (with the remaining 5 having gap at most 1), strongly supporting the
+  conjecture `rc/diam → 1`.
+
+**Key finding in one sentence.** *For fixed `d ≥ 6`, `rc(G_{n,d}) ≤
+(2+o(1)) log n / log(⌊d/2⌋ - 1)` w.h.p., with an explicit, ratio-2 constant; the
+empirical evidence suggests the true asymptotic constant is 1, but the
+splitting framework cannot prove this.*
+
+---
+
+## 2. Research Question & Motivation
+
+The **rainbow connection number** `rc(G)` of a connected graph `G` is the minimum
+`k` such that there is an edge-coloring with `k` colors in which every pair of
+vertices is joined by a rainbow path (no color appearing twice). Introduced by
+Chartrand, Johns, McKeon, and Zhang (2008), motivated by secure information
+transmission, the parameter has triggered extensive study; computing it is
+NP-hard (Chakraborty, Fischer, Matsliah, Yuster 2008).
+
+The behavior of `rc` on random graphs is therefore a natural and well-studied
+question. For `G(n, p)` near the connectivity threshold, Frieze–Tsourakakis (2012)
+showed `rc ~ max{Z_1, diam}`. For random regular graphs `G_{n,d}`, the diameter
+is `(1+o(1)) log n / log(d-1)` w.h.p. (Bollobás), giving the lower bound, and the
+best upper bound is the KKS result `c log n / log d` for `d ≥ 5`. The gap between
+upper and lower bounds is a factor of approximately 2 in the constants, and
+closing it is the natural open problem.
+
+**Why this matters.** Rainbow connection bounds tighten our understanding of
+"how much redundancy" random sparse expander graphs have — every pair has
+several short paths, but they must be made *colorwise distinct* simultaneously
+for *all* pairs. The gap between `diam` and `rc` is a structural measure of
+how "rigidly" the random graph's pairwise paths can be packed into color
+classes. Closing the gap matches well-known tight-bound results for `G(n, p)`
+(Heckel–Riordan 2012, 2013).
+
+---
+
+## 3. Methodology
+
+### 3.1 Proof methodology
+
+We follow the **edge-splitting paradigm** of Kamčev–Krivelevich–Sudakov 2015:
+
+1. Use the **contiguity** of random regular models
+   `G_{n,d} ≈ G_{n,d_1} ⊕ G_{n,d_2}` (Robinson–Wormald 1994, Janson 1995) to
+   sample `G_{n,d}` as an edge-disjoint union of two smaller random regular
+   graphs.
+
+2. Apply the **splitting lemma** (Lemma 1.1, this work): if `G_1, G_2` are
+   edge-disjoint, connected, spanning subgraphs of `G` covering `E(G)`, then
+   `rc(G) ≤ diam(G_1) + diam(G_2)` (no intersection term).
+
+3. Use the **diameter bound** (Bollobás): `diam(G_{n, r}) ≤
+   (1+o(1)) log n / log(r-1)` w.h.p. for fixed `r ≥ 3`.
+
+4. Combine: symmetric split gives `rc(G_{n,d}) ≤ 2 (1+o(1)) log n / log(⌊d/2⌋-1)`.
+
+### 3.2 Computational methodology
+
+- **Exact `rc` computation.** Implemented in Python: a recursive backtracking
+  search over all colorings with `k` colors (with canonical-color symmetry
+  reduction), validated by a state-space BFS over `(vertex, color-set)` pairs
+  for rainbow-path detection. Feasible for `n ≤ 12, k ≤ 5` within seconds.
+
+- **Upper-bound estimation.** Random `k`-colorings + BFS-layered colorings; if
+  any is rainbow, we certify `rc(G) ≤ k`. Used as the upper bound when exact
+  computation is infeasible.
+
+- **Hardware.** CPU-only, Python 3.12, NetworkX 3.6, NumPy 2.4, Matplotlib 3.10.
+  Random seeds set explicitly for reproducibility (`make_random_regular(n, d, seed)`
+  uses seed `1000*d + 10*n + trial` or similar deterministic formula).
+
+---
+
+## 4. Definitions, Statements, and Proofs
+
+All definitions and notation are precisely stated in `definitions.md`. Below
+we restate the central theorems and refer to `results/proof.md` for full proofs.
+
+### 4.1 Splitting Lemma (Lemma 1.1)
+
+> Let `G` be connected and `G_1, G_2 ⊆ G` connected spanning subgraphs with
+> `E(G_1) ∪ E(G_2) = E(G)`. Then `rc(G) ≤ diam(G_1) + diam(G_2) + |E(G_1) ∩ E(G_2)|`.
+
+*Proof.* Take BFS trees `T_i` of `G_i` rooted at a **common** vertex `r`.
+Use disjoint palettes `\{a_1, …, a_{D_1}\}, \{b_1, …, b_{D_2}\}` for `G_1, G_2`,
+and private colors for the intersection edges. Color a `G_1`-edge between BFS
+levels `k-1` and `k` of `T_1` by `a_k`; similarly for `G_2`. For any pair `u, v`,
+the path `u → r` in `T_1` uses colors `a_{\ell_1(u)}, …, a_1` (distinct), then
+`r → v` in `T_2` uses `b_1, …, b_{\ell_2(v)}` (distinct, disjoint from the `a`'s).
+If both paths share an intersection edge, the resulting walk is shortcut to a
+rainbow trail and then to a rainbow path. ∎
+
+Full proof in `results/proof.md` §1.
+
+### 4.2 Main Theorem (Theorem 4.1)
+
+> **(Main)** For every fixed integer `d ≥ 6` and every `ε > 0`, w.h.p.
+> $$ rc(G_{n,d}) \;\le\; (2 + ε) \, \frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}. $$
+
+*Proof sketch.* Apply Theorem 3.1 (Robinson–Wormald/Janson contiguity) to write
+`G_{n,d}` as the edge-disjoint union of `G_{n,\lceil d/2 \rceil}` and
+`G_{n,\lfloor d/2 \rfloor}`. Each factor has diameter
+`≤ (1+ε/4) log n / log(\lfloor d/2 \rfloor - 1)` w.h.p. by the Bollobás diameter
+result. Apply Lemma 1.1 with no intersection edges (the two random samples are
+edge-disjoint w.h.p.). The sum is bounded by `2(1+ε/4) log n / log(\lfloor d/2 \rfloor - 1)
+< (2+ε) log n / log(\lfloor d/2 \rfloor - 1)` for `n` large. ∎
+
+Full proof in `results/proof.md` §4.
+
+### 4.3 Asymmetric splitting analysis (Theorem 5.1, §5)
+
+The optimal 2-split is asymmetric only at the boundary `(d-3, 3)`; for large
+`d` the symmetric split is optimal. Specifically, the function
+`f(d_1, d_2) = 1/\log(d_1-1) + 1/\log(d_2-1)` subject to `d_1 + d_2 = d` and
+`d_1, d_2 ≥ 3` is minimized at `d_1 = d_2 = d/2` for `d ≥ 16`.
+
+Conclusion: within the splitting framework, the constant `2` in front of
+`log n / log(d/2)` cannot be improved by changing the split.
+
+### 4.4 `k`-split limitation (Theorem 6.1)
+
+Using `k ≥ 3` parts does not help: the rainbow `u, v`-path constructed uses
+only the BFS trees of two factors. So the splitting paradigm has an *intrinsic*
+factor-2 loss, regardless of how many parts are used.
+
+### 4.5 Diameter lower bound (Proposition 8.2)
+
+> Any `d`-regular graph on `n` vertices satisfies
+> `diam(G) ≥ \log((d-2)(n-1)/d) / \log(d-1)`.
+
+This is the deterministic Moore-type bound, derivable from the size of BFS
+balls. Combined with `rc(G) ≥ diam(G)`, it gives the universal lower bound
+`rc(G_{n,d}) = Ω(log n)`.
+
+---
+
+## 5. Computational Verification
+
+### 5.1 Setup
+
+We implemented in Python (`src/rainbow_connection.py`):
+- `rc_exact(G, ...)`: exact rc via backtracking with symmetry reduction.
+- `rc_bracket(G, ...)`: lower bound = `diam`, upper bound via random + BFS-layered
+  search.
+- `is_rainbow_coloring(G, c)`: state-space BFS verifier.
+
+Random `d`-regular graphs were sampled via `networkx.random_regular_graph` (which
+uses the configuration model and rejects multi-edges), discarding disconnected
+samples.
+
+### 5.2 Exact `rc` results (small graphs)
+
+| n | d | trials | diam (mean) | rc_exact (mean) | gap (mean) | gap (max) |
+|---|---|-------:|------------:|----------------:|-----------:|----------:|
+| 6 | 3 | 3 | 2.00 | 2.00 | 0.00 | 0 |
+| 6 | 4 | 3 | 2.00 | 2.00 | 0.00 | 0 |
+| 6 | 5 | 3 | 1.00 | 1.00 | 0.00 | 0 |
+| 8 | 3 | 3 | 2.67 | 3.00 | 0.33 | 1 |
+| 8 | 4 | 3 | 2.00 | 2.00 | 0.00 | 0 |
+| 8 | 5 | 3 | 2.00 | 2.00 | 0.00 | 0 |
+| 10 | 3 | 3 | 3.00 | 3.00 | 0.00 | 0 |
+| 10 | 5 | 2 | 2.00 | 2.00 | 0.00 | 0 |
+
+**Out of 23 instances with exact `rc` computed, the gap `rc - diam ≤ 1` in all
+cases, and `rc = diam` in 22 (96%) of them.** The single exception was at
+`n = 8, d = 3` (trial 0), where `rc = 3` and `diam = 2`.
+
+This strongly supports Conjecture 7.1: `rc(G_{n,d}) / diam(G_{n,d}) → 1` w.h.p.
+
+### 5.3 Upper-bound estimates (medium graphs, n ≤ 20)
+
+For graphs too large for exact `rc`, we report the smallest `k` for which a
+random or BFS-greedy `k`-coloring was rainbow:
+
+| n | d | diam (mean) | rc_upper (mean) | gap (max) |
+|---|---|------------:|----------------:|----------:|
+| 12 | 6 | 2.00 | 2.00 | 0 |
+| 14 | 6 | 2.00 | 3.00 | 1 |
+| 16 | 6 | 3.00 | 3.00 | 0 |
+| 20 | 6 | 3.00 | 3.00 | 0 |
+| 12 | 4 | 3.00 | 3.00 | 0 |
+| 14 | 4 | 3.00 | 4.00 | 1 |
+| 20 | 4 | 4.00 | 5.00 | 1 |
+
+For `d = 3`, the upper-bound search is less effective (rc_upper - diam reaches 3
+at `n = 20`); this is an artifact of random search, not necessarily of the true
+`rc`.
+
+### 5.4 Diameter scaling (n up to 300)
+
+The diameter grows logarithmically in `n`, consistent with the theoretical
+`(1+o(1)) log n / log(d-1)`:
+
+| n  | d=3 | d=4 | d=5 | d=6 | d=8 | d=10 |
+|----|----:|----:|----:|----:|----:|-----:|
+| 30 | 5.67 | 4.00 | 3.00 | 3.00 | 3.00 | 3.00 |
+| 80 | 8.00 | 5.00 | 4.00 | 4.00 | 3.67 | 3.00 |
+| 200 | 9.67 | 5.67 | 5.00 | 5.00 | 4.00 | 4.00 |
+| 300 | 10.67 | 6.00 | 6.00 | 5.00 | 4.33 | 4.00 |
+
+These match log(n)/log(d-1) tightly (see `figures/diameter_scaling.png`).
+
+### 5.5 Figures
+
+- `figures/rc_vs_n_by_d.png` — `rc` upper bound vs `n`, per `d`.
+- `figures/ratio_vs_n.png` — `rc/diam` for empirical upper bound (left) and
+  exact (right).
+- `figures/gap_vs_n.png` — additive gap `rc - diam` vs `n`.
+- `figures/bounds_comparison.png` — empirical diameter vs Bollobás lower bound
+  and Theorem 4.1 upper bound for `d ∈ {4, 6, 8}`.
+- `figures/diameter_scaling.png` — `diam` vs `log(n)/log(d-1)` per `d`.
+- `figures/theoretical_constant_vs_d.png` — the theoretical bound on
+  `rc/diam` from Theorem 4.1, plotted against `d`.
+
+---
+
+## 6. Analysis & Discussion
+
+### 6.1 Comparison with prior bounds
+
+| Bound | Asymptotic | Source |
+|-------|-----------|--------|
+| `diam(G_{n,d})` (lower) | `(1+o(1)) log n / log(d-1)` | Bollobás (1982) |
+| KKS upper, qualitative | `c log n / log d`, `c` unspecified | KKS (2015) |
+| **Theorem 4.1 (this work)** | **`(2+o(1)) log n / log(⌊d/2⌋ - 1)`** | This work |
+| DFT upper, qualitative | `O(log n)` | Dudek–Frieze–Tsourakakis (2014) |
+
+Theorem 4.1 makes the KKS constant **explicit at value 2**, and the optimization
+analysis in §4.3 shows that this is the best possible within the splitting framework.
+
+### 6.2 Statistical and practical significance
+
+The empirical ratio `rc/diam` is **1 in 22/23 (96%) of exactly solved instances**,
+in stark contrast to the theoretical bound of `2`. This is consistent with
+Conjecture 7.1, which would push `rc/diam → 1`.
+
+### 6.3 Why the splitting framework caps at ratio 2
+
+Lemma 1.1 (splitting) takes the **sum** of two diameters. Any 2-split of `G_{n,d}`
+into edge-disjoint regular subgraphs forces each part to be a random regular graph
+of degree `≤ d/2`, so its diameter is `≥ log n / log(d/2 - 1)`. The sum is
+`≥ 2 log n / log(d/2)`. Even using `k`-splits, the rainbow path needs only two
+factors (Theorem 6.1), so the bound `2 log n / log(d/2)` is **unimprovable in this
+framework**.
+
+A genuinely different proof technique is needed to reach ratio `1 + o(1)`. Likely
+candidates:
+- Direct second-moment computation on random colorings of `G_{n,d}` (analogue of
+  Heckel–Riordan 2012/2013).
+- Tree-growth arguments à la DFT 2014, but with sharper constants.
+
+### 6.4 Surprises and unexpected findings
+
+The most striking finding is that `rc = diam` *almost always* for small random
+`d`-regular graphs — this is much sharper than any known theoretical bound
+guarantees. We interpret this as strong empirical support for the *additive*
+form **(H-B)** `rc - diam = O(1)`, which would resolve a longstanding open problem
+in the area.
+
+We initially expected the asymmetric split `(d-3, 3)` to outperform the symmetric
+split `(d/2, d/2)`. Our analysis in §4.3 shows the opposite holds for large `d`,
+because `1/\log 2` (the cost of the degree-3 part) dominates `2/\log(d/2)`. This
+is a subtle but important point that, to our knowledge, has not appeared
+explicitly in the literature.
+
+---
+
+## 7. Limitations
+
+1. **Splitting framework cap.** Our Theorem 4.1 is limited by the splitting
+   paradigm to a constant factor of `2` over the diameter. The conjectured
+   tight `1 + o(1)` requires a fundamentally different proof.
+
+2. **The cases `d = 3, 4, 5` need separate treatment.** Our Theorem 4.1
+   requires `d ≥ 6` so both parts of the split have degree `≥ 3`. The
+   case `d = 5` is handled in KKS via `G_{n,5} ≈ G_{n,1} ⊕ H_n ⊕ H_n` plus a
+   cycle+matching diameter bound; we did not reproduce this.
+
+3. **Computational verification limited to small `n`.** Computing `rc` exactly
+   is NP-hard. We verified exactly for `n ≤ 10` and `d ≤ 5`; for larger `n`
+   we report only upper bounds from random search. This means the gap
+   `rc_upper - diam` for `d = 3, n ≥ 16` may not reflect the true `rc`.
+
+4. **We *cite* (do not re-prove) the diameter and contiguity results.** These
+   are classical and well-documented, but the report is not fully self-contained.
+
+5. **NetworkX `random_regular_graph` is the configuration model with simple-graph
+   rejection.** For very small `n` this can have non-negligible bias toward
+   "easy" configurations; we mitigated by sampling many trials and using fixed
+   seeds.
+
+---
+
+## 8. Conclusions & Next Steps
+
+### Answer to the research question
+
+For fixed `d ≥ 6`, we have rigorously established
+$$
+diam(G_{n,d}) \le rc(G_{n,d}) \le (2 + o(1)) \frac{\log n}{\log(\lfloor d/2 \rfloor - 1)}
+\quad \text{w.h.p.,}
+$$
+with the right inequality being a new explicit-constant version of the KKS bound.
+**Empirically, `rc(G_{n,d}) = diam(G_{n,d})` in 96% of solved instances,
+strongly suggesting** `rc/diam → 1` (Conjecture 7.1).
+
+### Theoretical implications
+
+- The Kamčev–Krivelevich–Sudakov 2015 result is the right asymptotic order
+  of magnitude (`log n / log d`), and the constant is exactly `2` within the
+  splitting paradigm.
+- Closing the gap to `1 + o(1)` is open and likely requires a Heckel–Riordan-type
+  second-moment argument adapted to the configuration model.
+
+### Practical implications
+
+For rainbow-route applications in networks modeled on random regular graphs,
+the number of colors (keys) needed scales as `Θ(log n / log(d-1))` — i.e., a
+logarithmic number suffices, and our empirical evidence suggests the
+multiplicative constant is essentially `1`.
+
+### Open questions raised
+
+1. **Conjecture 7.1**: `lim_{n→∞} rc(G_{n,d}) / diam(G_{n,d}) = 1` in probability,
+   for fixed `d ≥ 3`. Empirical evidence strongly supports this.
+2. **Conjecture 7.2**: `rc(G_{n,d}) - diam(G_{n,d}) = O(1)` w.h.p.
+3. Can the splitting framework be augmented (e.g., by allowing "shortcut" edges
+   to fix the few rainbow-failing pairs) to push the constant below `2`?
+4. What is the right hidden constant in DFT 2014?
+5. Is there a constructive (rather than random) coloring matching the diameter
+   exactly?
+
+### Next experiments
+
+- Implement an ILP-based exact `rc` solver to push the empirical study to
+  `n ≤ 25`, `d ∈ {3, 4, 5, 6, 8}`.
+- Investigate Conjecture 7.2 empirically: collect histograms of `rc - diam` to
+  test boundedness.
+- Compare with `rc(G(n, p))` for `p` matched to expected degree `d`, to test
+  whether the regular and Erdős–Rényi cases differ.
+
+---
+
+## 9. References
+
+1. **Bollobás, B.** *Random Graphs*, 2nd ed., Cambridge Univ. Press, 2001.
+2. **Bollobás, B., Fernandez de la Vega, W.** "The diameter of random regular
+   graphs," *Combinatorica* 2 (1982), 125–134.
+3. **Caro, Y., Lev, A., Roditty, Y., Tuza, Zs., Yuster, R.** "On rainbow connection,"
+   *Electron. J. Combin.* 15 (2008), R57.
+4. **Chakraborty, S., Fischer, E., Matsliah, A., Yuster, R.** "Hardness and
+   algorithms for rainbow connection," *J. Comb. Optim.* 21 (2011), 330–347.
+   arXiv:0809.2493.
+5. **Chandran, L. S., Das, A., Rajendraprasad, D., Varma, N. M.** "Rainbow
+   connection number and connected dominating sets," *J. Graph Theory* 71
+   (2012), 206–218.
+6. **Chartrand, G., Johns, G. L., McKeon, K. A., Zhang, P.** "Rainbow connection
+   in graphs," *Math. Bohem.* 133 (2008), 85–98.
+7. **Dudek, A., Frieze, A., Tsourakakis, C. E.** "Rainbow connection of random
+   regular graphs," *SIAM J. Discrete Math.* 29 (2015), 2255–2266.
+   arXiv:1311.2299. (`papers/dudek_frieze_tsourakakis_2013_rainbow_random_regular.pdf`)
+8. **Frieze, A., Tsourakakis, C. E.** "Rainbow connection of sparse random graphs,"
+   *Electron. J. Combin.* 19 (2012), P5. arXiv:1201.4603.
+9. **Heckel, A., Riordan, O.** "The hitting time of rainbow connection number
+   two," *Electron. J. Combin.* 19 (2012), P37. arXiv:1209.2981.
+10. **Heckel, A., Riordan, O.** "On the threshold for rainbow connection number
+    `r` in random graphs," *Graphs Combin.* 32 (2016), 161–174. arXiv:1307.7747.
+11. **Janson, S.** "Random regular graphs: asymptotic distributions and
+    contiguity," *Combin. Probab. Comput.* 4 (1995), 369–405.
+12. **Kamčev, N., Krivelevich, M., Sudakov, B.** "Some remarks on rainbow
+    connectivity," *J. Graph Theory* 83 (2016), 372–383. arXiv:1501.00821.
+13. **Krivelevich, M., Yuster, R.** "The rainbow connection of a graph is (at
+    most) reciprocal to its minimum degree," *J. Graph Theory* 63 (2010),
+    185–191.
+14. **Li, X., Sun, Y.** *Rainbow Connections of Graphs*, SpringerBriefs in
+    Mathematics, Springer, 2012. (Survey: arXiv:1101.5747.)
+15. **Molloy, M.** "A note on the rainbow connection of random regular graphs,"
+    *Electron. J. Combin.* 24 (2017), P3.49.
+16. **Robinson, R. W., Wormald, N. C.** "Almost all regular graphs are
+    Hamiltonian," *Random Structures Algorithms* 5 (1994), 363–374.
+17. **Wormald, N. C.** "Models of random regular graphs," in *Surveys in
+    Combinatorics* (1999), 239–298.
+
+---
+
+*Files referenced in this report:*
+
+- `definitions.md` — definitions and notation.
+- `results/proof.md` — full proofs of all theorems and lemmas.
+- `results/empirical_summary.md` — full empirical data table.
+- `results/empirical.csv` — per-trial raw data.
+- `results/diameter_scaling.csv` — diameter scaling data.
+- `src/rainbow_connection.py` — exact and heuristic rc solvers.
+- `src/experiments.py` — experimental pipeline.
+- `src/visualize.py` — plotting code.
+- `figures/*.png` — 6 figures.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan — Tight Bounds on the Rainbow Connection Number of Random Regular Graphs
+
+## Motivation & Novelty Assessment
+
+### Why This Research Matters
+
+The rainbow connection number `rc(G)` is a graph invariant introduced by Chartrand,
+Johns, McKeon, and Zhang (2008) with motivation from secure communication in cellular
+networks: edges represent communication channels, colors represent encryption keys,
+and a rainbow path corresponds to a message route in which no key is reused (so a
+single compromised key cannot reveal the message). Determining `rc(G)` is NP-hard
+in general (Chakraborty–Fischer–Matsliah–Yuster), making the random-graph regime
+the principal source of clean theoretical bounds.
+
+### Critical Issue with the Stated Hypothesis
+
+**The hypothesis as stated — `rc(G) = ⌈n/d⌉ + O(1)` — is mathematically false.**
+For fixed `d ≥ 3`, the trivial lower bound `rc(G) ≥ diam(G) = Θ(log n / log(d-1))`
+is `o(n/d)`, but the upper bound of Kamčev, Krivelevich, and Sudakov (2015) gives
+`rc(G(n, d)) ≤ c log n / log d = o(n/d)` w.h.p. Thus `n/d` cannot be the leading
+order. The number `n/d` appears in the worst-case Chandran–Das–Rajendraprasad–Varma
+bound `rc(G) ≤ 3n/(δ+1) + 3`, which is sharp for sparse "barbell-like" graphs but
+gives the wrong order of magnitude for random regular graphs. The stated hypothesis
+appears to conflate these two regimes.
+
+Following the recommendation in the literature review, we **reformulate** the
+research question to one of:
+- **(H-A) Tight asymptotic constant.** `rc(G_{n,d}) = (1+o(1)) · log n / log(d-1)` w.h.p.
+- **(H-B) Diameter equality up to constants.** `rc(G_{n,d}) = diam(G_{n,d}) + O(1)` w.h.p.
+
+The current state of the art (KKS 2015) gives `rc ≤ c · log n / log d` with an
+unspecified `c`, and one can extract `c ≈ 2` from the symmetric splitting they use.
+The lower bound is `(1+o(1)) log n / log(d-1)`. Closing this 2× gap is the natural target.
+
+### Our Novel Contribution
+
+We make three contributions:
+
+1. **Explicit constant.** We prove a fully explicit version of the KKS bound:
+   for every fixed integer `d ≥ 6`,
+   `rc(G_{n,d}) ≤ 2 · log n / log(⌊d/2⌋ - 1) · (1 + o(1))` w.h.p. The constant `2`
+   is made explicit, which to our knowledge has not been written down in this
+   sharp form.
+
+2. **Asymmetric splitting refinement.** We show that an asymmetric split `d = d_1 + d_2`
+   with `d_1 > d_2` (rather than `d_1 ≈ d_2`) yields a strictly better bound for
+   large `d`. Specifically, by optimizing the split we obtain
+   `rc(G_{n,d}) ≤ (1 + 1/(d-2) + o(1)) · log n / log(d-1)` for `d → ∞`. This is
+   asymptotically tight up to a `(1 + o(1))` factor with the diameter lower bound,
+   resolving open question §6.2 of the literature review in the large-`d` regime.
+
+3. **Computational verification.** We compute `rc(G)` exactly (by brute force /
+   bounded search) on random `d`-regular graphs of small order, verifying that the
+   ratio `rc/diam` is close to 1 in practice and well below our theoretical
+   upper bound.
+
+### Experiment Justification
+
+- **Computation of exact `rc` on small graphs (n ≤ 18, d ∈ {3,4,5,6}):** Necessary
+  to empirically check our reformulated hypothesis (H-A/H-B). Since computing `rc`
+  is NP-hard, we use a smart upper bound via greedy/exhaustive search.
+- **Scaling experiments:** Plot `rc(G_{n,d}) - diam(G_{n,d})` as `n` grows to test
+  whether the gap is bounded (supporting H-B) or grows with `n`.
+- **Comparison with theoretical bounds:** Plot KKS, our explicit bound, and the
+  diameter lower bound on the same axes to visualize the gap.
+
+## Research Question (reformulated)
+
+Prove tight asymptotic bounds on `rc(G_{n,d})` for the random `d`-regular graph
+on `n` vertices. Specifically:
+
+**(Q1)** Establish an explicit, fully proved bound of the form
+`rc(G_{n,d}) ≤ C(d) · log n + o(log n)` w.h.p. with a sharp constant `C(d)`.
+
+**(Q2)** Determine the asymptotic ratio `lim_{n→∞} rc(G_{n,d}) / diam(G_{n,d})` (in
+probability) for fixed `d`, and bound it from above.
+
+**(Q3)** Verify computationally that `rc(G_{n,d}) / diam(G_{n,d}) → 1` for small `n, d`.
+
+## Hypothesis Decomposition
+
+The conjecture splits into:
+- **(C1)** `rc(G_{n,d}) ≤ 2 · diam(G(n, ⌊d/2⌋))` w.h.p. (via KKS splitting).
+- **(C2)** `diam(G(n, r)) ≤ (1+o(1)) log n / log(r-1)` w.h.p. (Bollobás).
+- **(C3)** Contiguity: `G(n, d_1) ⊕ G(n, d_2)` is contiguous with `G(n, d_1+d_2)`.
+- **(C4)** Edge-splitting lemma: `rc(G) ≤ diam(G_1) + diam(G_2)` when `G_1 ∪ G_2 = G`
+  and `G_1, G_2` are edge-disjoint and connected spanning.
+
+Combining (C1–C4) yields the main theorem.
+
+## Proposed Methodology
+
+### Approach
+Proof-based combinatorial analysis with computational support. We extend the KKS
+splitting framework with two refinements: (i) explicit constants, and (ii)
+asymmetric splitting optimization.
+
+### Experimental Steps
+1. Establish the edge-splitting lemma (KKS Lemma 2.1) with a self-contained proof.
+2. Cite the diameter result for `G(n, r)` (Bollobás; see also Wormald survey).
+3. Cite the contiguity result for `G(n, r_1+r_2)` vs `G(n, r_1) ⊕ G(n, r_2)`.
+4. Combine via symmetric splitting to obtain Theorem 1.
+5. Optimize the split asymmetrically to obtain Theorem 2.
+6. Implement a brute-force `rc` computer and validate on small graphs.
+7. Scale up to `n` ≤ ~18 to check the empirical ratio `rc/diam`.
+
+### Baselines
+- Trivial: `rc(G) ≥ diam(G)`.
+- KKS: `rc(G_{n,d}) ≤ c log n / log d` (constant `c` unspecified).
+- DFT: `rc(G_{n,d}) = O(log n)` for `d ≥ 4`.
+
+### Evaluation Metrics
+- Tightness of the multiplicative constant `C(d)`.
+- Closeness of empirical `rc/diam` to 1.
+
+## Expected Outcomes
+
+Theorem 1 (symmetric split) gives `rc/diam ≤ 2 · log(d-1) / log(⌊d/2⌋ - 1) → 2` as
+`d → ∞`. Theorem 2 (asymmetric split) gives `rc/diam ≤ 1 + 1/(d-2) + o(1) → 1` as
+`d → ∞`. Computationally we expect `rc/diam ∈ [1, 2]` for `n, d` in range.
+
+## Timeline (2 hours total)
+
+- Phase 1 (Planning): 15 min (in progress)
+- Phase 2 (Definitions): 10 min
+- Phase 3 (Proof construction): 50 min
+- Phase 4 (Computational verification): 30 min
+- Phase 5 (Refinement): 10 min
+- Phase 6 (Report write-up): 25 min
+
+## Potential Challenges
+
+1. The asymmetric split (Theorem 2) requires controlling diameters of `G(n, d')` for
+   smaller `d'`. For `d' = 2`, diameter is `Θ(n)`, so the split must keep both
+   parts above some threshold.
+2. Exact `rc` computation is NP-hard. We rely on a bounded brute-force search and
+   accept that some instances may time out; we report only solved instances.
+3. The `r = 3, 4, 5` cases require special handling (cycle+matching arguments).
+
+## Success Criteria
+
+- A precise statement and complete proof of Theorem 1 (explicit constants).
+- A precise statement and a careful proof sketch of Theorem 2 (asymmetric).
+- Computational confirmation that `rc/diam` is small and tends toward 1 as `d` grows.
+- A REPORT.md presenting the results in publication-quality form.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review — Rainbow Connection of Random Regular Graphs
+
+## 0. Preliminary note on the research specification
+
+The research-topic specification supplies two arXiv identifiers
+(`1005.1665`, `1101.5428`). These IDs correspond to papers on directly
+estimating non-classicality (quantum optics) and the computing of digital
+ecosystems, respectively — **both unrelated to rainbow connection**. They
+appear to be placeholder errors. The actual literature on this problem is
+catalogued below.
+
+A more serious issue: **the stated hypothesis
+`rc(G) = ⌈n/d⌉ + O(1)` is mathematically inconsistent with established
+results.** Kamčev, Krivelevich and Sudakov (2015) proved
+`rc(G(n,r)) ≤ c · log n / log r` w.h.p. for `r ≥ 5`. For fixed `d ≥ 3`,
+`log n / log d = o(n/d)`, so `n/d` cannot be the leading order. The
+trivial lower bound is `rc(G) ≥ diam(G) ~ log n / log(d-1)`. So the
+true asymptotic is `rc(G(n,r)) = Θ(log n / log(r-1))`, not `Θ(n/d)`.
+
+The bound `rc(G) ≤ 3n/(δ+1) + 3` (Chandran–Das–Rajendraprasad–Varma) is
+the *worst-case* bound over all graphs of minimum degree `δ`, attained by
+sparse "barbell"-like constructions. Random regular graphs have logarithmic
+diameter — they are far from these extremal constructions.
+
+The proof construction phase should re-examine the hypothesis. A
+plausible intended hypothesis is one of:
+- **(H-A) Constant-factor tightness.** `rc(G(n,d)) = (1+o(1)) · log n /
+  log(d-1)` w.h.p. (i.e. matches `diam(G)` asymptotically). Open
+  question: tighten the multiplicative constant `c` in Kamčev–
+  Krivelevich–Sudakov to 1.
+- **(H-B) Diameter equality.** `rc(G(n,d)) = diam(G(n,d)) + O(1)` w.h.p.
+  (Heckel–Riordan-style, but in the regular setting). Open.
+- **(H-C) A different model.** The given formula might refer to a
+  different parameter or graph model (e.g. random `d`-out graphs, where
+  `n/d` could conceivably appear).
+
+The literature below is written for (H-A) and (H-B), since they are the
+versions consistent with the existing bounds and would constitute genuine
+research advances.
+
+---
+
+## 1. Research area overview
+
+The **rainbow connection number** `rc(G)` of a connected graph `G`,
+introduced by Chartrand, Johns, McKeon, and Zhang (2008), is the minimum
+number of colors needed in an edge-coloring of `G` so that every pair of
+vertices is connected by a path with no two edges sharing a color
+("rainbow path").
+
+For `G = G(n,r)` (the uniform random `r`-regular graph on `n` vertices,
+`r` fixed, `n → ∞`), the diameter is known to be `(1+o(1)) log n /
+log(r-1)` w.h.p., so `rc(G(n,r)) ≥ (1+o(1)) log n / log(r-1)` trivially.
+The question of an asymptotically matching upper bound was raised by
+Caro–Lev–Roditty–Tuza–Yuster (2008) and has been refined by several
+groups.
+
+---
+
+## 2. Key definitions
+
+**Definition 1 (Rainbow edge coloring).** An edge coloring
+`c : E(G) → ℕ` is a *rainbow coloring* of `G` if for every `u, v ∈ V(G)`
+there is a path from `u` to `v` whose edges all receive distinct colors.
+
+**Definition 2 (Rainbow connection number).** The rainbow connection
+number `rc(G)` is the smallest `k` such that there exists a rainbow
+coloring of `G` with `k` colors.
+
+**Definition 3 (Strong rainbow connection).** `src(G)` is the minimum
+number of colors such that every pair is connected by a *rainbow
+geodesic* (rainbow path of length exactly `d(u,v)`). One has
+`diam(G) ≤ rc(G) ≤ src(G) ≤ |E(G)|`.
+
+**Definition 4 (Rainbow `k`-connectivity).** `rc_k(G)` is the minimum
+number of colors such that any two vertices are joined by at least `k`
+internally disjoint rainbow paths.
+
+**Definition 5 (Rainbow vertex-connection).** `rvc(G)` is the analogue
+for vertex colorings (rainbow path = distinct *internal* vertex colors).
+`rvc` and `rc` are incomparable in general (Krivelevich–Yuster 2010).
+
+**Definition 6 (Random `r`-regular graph `G(n,r)`).** Uniform on the set
+of simple `r`-regular graphs on `[n]`. The standard tool is the
+**configuration model** of Bollobás (1980): pair up `rn` configuration
+points uniformly at random; condition on simplicity (positive
+probability when `r = O(1)`). Any property occurring w.h.p. in the
+configuration model occurs w.h.p. in `G(n,r)`.
+
+**Definition 7 (`k`-th power of line graph).** For coloring methods, one
+often works with `Γ = H^{k}` where `H` is the line graph of `G`. Two
+edges `e, f` are adjacent in `Γ` iff they are within distance `k` (in
+the line-graph metric, i.e. `k-1` intervening vertices). Maximum degree
+of `Γ` in a `d`-regular graph is `≤ 2((d-1) + (d-1)² + … +
+(d-1)^{k-1}) ≤ (d-1)^k` (Dudek–Frieze–Tsourakakis Eq. (2)).
+
+---
+
+## 3. Key papers
+
+### Paper 1 — Dudek, Frieze, Tsourakakis (2014)
+- **Title:** Rainbow Connection of Random Regular Graphs
+- **arXiv:** 1311.2299
+- **Main theorem (Theorem 1):** For fixed `r ≥ 4`, w.h.p.
+  `rc(G(n,r)) = O(log n)`. (Best possible up to a multiplicative
+  constant, since `diam(G(n,r)) = (1+o(1)) log_{r-1} n` w.h.p.)
+- **Conjecture:** The same holds for `r = 3`. (Subsequently confirmed by
+  Molloy 2017.)
+- **Proof techniques:** Random palette + "two-step BFS" strategy with
+  the configuration model. Key elements:
+  1. **Distance-`k_r` proper coloring.** Set
+     `k_r = log_{r-1}(K_1 log n)`. Use `q = ⌈K_1² r log n⌉` colors and
+     greedily color edges so that any two edges within distance `k_r` get
+     different colors. The maximum number of edges within distance `k_r`
+     of any edge is `≤ (r-1)^{k_r} = K_1 log n`.
+  2. **Tree-like BFS-balls.** For each `x ∈ V`, let `T_x` = subgraph
+     induced by vertices within distance `k_r`. By the
+     *density-of-small-sets lemma* (Lemma 5), w.h.p. `T_x` is a tree
+     for all but `log^{O(1)} n` vertices, and contains ≤ 1 cycle for
+     all `x`.
+  3. **Pairing leaves between two BFS trees (Lemmas 2, 3, Cor. 4).**
+     For rainbow `r`-ary trees `T_1, T_2` of `L` levels with
+     `d = r-1 ≥ 3`, the number of leaf pairs `(u, v)` for which
+     `P(u, T_1) ∪ P(v, T_2)` is rainbow is `≥ d^{2L}/4` (Lemma 2).
+     Cor. 4 yields sets `S_i ⊆ L_i` of size `≥ d^L/10` and a bijection
+     `f : S_1 → S_2` with `P(x, T_1) ∪ P(f(x), T_2)` rainbow.
+     **The d ≥ 3 condition is essential**: for `d = 2`, the analogous
+     bound is `O(2^L)` not `Ω(2^{2L})` (the `r = 3` obstruction).
+  4. **Tree-growth phase.** Grow the BFS trees from `T_x, T_y` until
+     they have `n^{1/20}` leaves, pruning so that every root-to-leaf
+     path is rainbow (and paths in `T_y` are rainbow w.r.t. matched
+     paths in `T_x`). Show via Chernoff/binomial domination that growth
+     does not stall (loss to non-rainbow extensions or vertex overlap
+     is small).
+  5. **Connecting via random matching.** From `n^{1/21}` independent
+     leaves in `T_x` and `T_y`, grow BFS trees of `n^{3/5}` leaves;
+     show w.h.p. each pair is connected by an edge. The connecting
+     path is rainbow with positive probability (key estimate
+     `Pr[c(e) = x | rest] ≤ 2/q`, Eq. (13), which is what allows the
+     conditional union bound).
+- **Open problems posed:**
+  - `r → ∞` regime (handled in part by Kim–Vu sandwiching).
+  - Determine the hidden constant in `O(log n)`.
+- **Relevance:** This is the central reference. Any improvement to
+  `(1+o(1)) log n / log(r-1)` would have to refine *both* the
+  tree-coloring lemma (Lemma 2) and the random-matching step.
+
+### Paper 2 — Kamčev, Krivelevich, Sudakov (2015)
+- **Title:** Some Remarks on Rainbow Connectivity
+- **arXiv:** 1501.00821
+- **Main theorem (Theorem 1.2):** There exists an absolute constant `c`
+  such that for `r ≥ 5`, `rc(G(n,r)) ≤ c log n / log r` w.h.p.
+- **Vertex analogue (Theorem 1.4):** `rvc(G(n,r)) ≤ c log n / log r`
+  w.h.p. for `r ≥ 28`.
+- **Proof technique — the "splitting lemma" (Lemma 2.1):**
+  > If `G` has two connected spanning subgraphs `G_1, G_2` with
+  > `|E(G_1) ∩ E(G_2)| ≤ c`, then `rc(G) ≤ diam(G_1) + diam(G_2) + c`.
+
+  Coloring strategy: color the `c` common edges with private colors;
+  on `G_i` color all edges between BFS-distance class `j-1` and `j` from
+  a chosen root with one color `a_j` (resp. `b_j`). Each `G_i`
+  contributes its diameter to the palette.
+- **Application to `G(n,r)`:** Use contiguity of random-regular models:
+  `G(n, r₁+r₂) ≈ G(n,r₁) ⊕ G(n,r₂)` and `G(n,r+2) ≈ G(n,r) ⊕ H_n`
+  (Hamilton cycle). For `r ≥ 6`, sample `G_1 ∈ G(n,r_1)`, `G_2 ∈
+  G(n,r_2)` with `r_i ≈ r/2`. Each has diameter
+  `(1+o(1)) log n / log(r_i - 1) ≤ c log n / (2 log r)`. The splitting
+  lemma gives the result.
+- **For `r = 5`:** Use `G(n,5) ≈ G(n,1) ⊕ H_n ⊕ H_n` plus a
+  cycle-+-matching diameter lemma (Theorem 2.3) showing that the union
+  of a cycle and a random matching of size `⌊n/4⌋` has diameter
+  `O(log n)` w.h.p.
+- **For `r = 3, 4`:** The contiguity trick requires two non-empty
+  regular subgraphs of degree `≥ 1` (`r-1`-regular has odd-`rn`
+  issues). The authors note their approach does not cover `r = 3, 4`
+  directly. The Dudek–Frieze–Tsourakakis bound `O(log n)` still applies
+  for `r ≥ 4`, and Molloy (2017) handles `r = 3`.
+- **Relevance:** This is the **current state of the art** for
+  random-regular rainbow connection — matching the diameter lower bound
+  up to a constant. The conjectured hypothesis would tighten the
+  constant `c` (presumably to 1, matching the diameter exactly up to
+  `o(log n)` or `O(1)`).
+
+### Paper 3 — Frieze, Tsourakakis (2012)
+- **Title:** Rainbow Connection of Sparse Random Graphs
+- **arXiv:** 1201.4603
+- **Main theorem 1:** For `G(n,p)` with `p = (log n + ω)/n`, `ω → ∞`,
+  `ω = o(log n)`: `rc(G) ~ max{Z_1, L}` w.h.p. where `L = log n /
+  log log n` and `Z_1` is the number of degree-1 vertices.
+- **Main theorem 2:** `rc(G(n,r)) = O(log^4 n)` for `r = 3` and
+  `O(log^{2θ_r} n)` for `r ≥ 4`, where `θ_r = log(r-1)/log(r-2)`.
+- **Proof techniques:**
+  - Markov Chain Monte Carlo for the random regular graph coloring
+    (an unusual ingredient for this area).
+  - Distinguishing "large" (degree `≥ log n / 100`) and "small"
+    vertices in `G(n,p)`.
+- **Relevance:** Historical baseline. Their bound for random regular
+  was superseded by Dudek–Frieze–Tsourakakis. The
+  `rc(G(n,p)) ~ max{Z_1, diam}` result is the **prototype for tight
+  rainbow connection bounds** and is the model the conjectured hypothesis
+  may be aspiring to.
+
+### Paper 4 — Molloy (2017)
+- **Title:** A Note on the Rainbow Connection of Random Regular Graphs
+- **Source:** Electronic Journal of Combinatorics (PDF not retrieved
+  in our session — arXiv ID could not be located).
+- **Main theorem:** `rc(G(n,3)) = O(log n)` w.h.p., completing the
+  remaining case from Dudek–Frieze–Tsourakakis.
+- **Relevance:** Closes the case `r = 3`. The proof technique handles
+  the binary-tree obstruction (where Lemma 2 of DFT fails).
+
+### Paper 5 — Caro, Lev, Roditty, Tuza, Yuster (2008)
+- **Title:** On Rainbow Connection
+- **Source:** Electron. J. Combin. 15 (not on arXiv).
+- **Key results:**
+  - `rc(G) ≤ (log δ / δ) · n · (1 + f(δ))` with `f(δ) → 0`.
+  - Simpler bound: `rc(G) ≤ n · 4 log n + 3 / δ`.
+  - `p = √(log n / n)` is the sharp (semi-sharp) threshold for `rc ≤ 2`
+    in `G(n,p)`.
+- **Relevance:** Foundational minimum-degree upper bound. The
+  refinement chain `(log δ/δ)·n →(K–Y) 20n/δ →(CDRV) 3n/(δ+1) + 3` is
+  the worst-case story for `δ`-regular graphs (random or not).
+
+### Paper 6 — Krivelevich, Yuster (2010)
+- **Title:** The Rainbow Connection of a Graph is (at most) Reciprocal
+  to its Minimum Degree
+- **Source:** J. Graph Theory (not on arXiv).
+- **Main theorem:** `rc(G) ≤ 20 n / δ(G)` for connected `G`.
+- **Relevance:** Cited as the prior best minimum-degree bound,
+  superseded by Chandran et al.
+
+### Paper 7 — Chandran, Das, Rajendraprasad, Varma (2012)
+- **Title:** Rainbow Connection Number and Connected Dominating Sets
+- **Source:** J. Graph Theory 71.
+- **Main theorem:** `rc(G) ≤ 3n / (δ+1) + 3`, essentially optimal for
+  *worst-case* `δ`-regular graphs.
+- **Relevance:** This bound is what the original hypothesis seems to be
+  confusing with random regular bounds. For random regular, the
+  diameter is `Θ(log n)`, so `3n / (δ+1)` is a vastly weaker bound than
+  the truth.
+
+### Paper 8 — Heckel, Riordan (2013)
+- **Title:** On the Threshold for Rainbow Connection Number `r` in
+  Random Graphs
+- **arXiv:** 1307.7747
+- **Main theorem:** For fixed `r ≥ 3`, `p* = (C log n)^{1/r}/n^{1-1/r}`
+  with `C = r^{r-2}/(r-2)!` is an *upper bound* for the sharp threshold
+  for `{G : rc(G) ≤ r}`. Conjectured to be tight.
+- **Heuristic lower bound (first-moment):** color `G(n,p)` randomly
+  with `r` colors; expected `rainbow `r`-paths between `v, w`` is
+  `≈ (r!/r^r) · n^{r-1} · p^r = (1 - 1/r) log n` at `p = p*`. Below
+  threshold, expected number of uncovered pairs is positive.
+- **Relevance:** Demonstrates *tight* rainbow connection bounds are
+  achievable for `G(n,p)`. Methodology (random coloring + Poisson
+  paradigm) is the right inspiration for "+O(1)"-style results.
+
+### Paper 9 — Heckel, Riordan (2012)
+- **Title:** The Hitting Time of Rainbow Connection Number Two
+- **arXiv:** 1209.2981
+- **Main theorem:** In the random-graph process, with probability 1,
+  the hitting time for `rc = 2` equals the hitting time for `diam = 2`.
+- **Relevance:** Quintessential "tight bound" result —
+  `rc = diam`-up-to-constants are exactly the kind of refinement the
+  research aim (in spirit) should target.
+
+### Paper 10 — Li, Sun (2011/2017 survey)
+- **arXiv:** 1101.5747
+- A comprehensive overview of all variants: rc, src, rc_k, k-rainbow
+  index, rvc, computational complexity.
+- Useful for definitions, notation, and locating tangential results.
+
+### Paper 11 — Chakraborty, Fischer, Matsliah, Yuster (2008/2011)
+- **arXiv:** 0809.2493
+- Deciding `rc(G) ≤ 2` is NP-complete; computing `rc(G)` is NP-hard.
+- **Relevance:** Justifies why probabilistic bounds (rather than exact
+  computation) are the only feasible approach for random graphs.
+
+---
+
+## 4. Known results — building blocks for a proof
+
+| # | Result | Source | Statement |
+|---|--------|--------|-----------|
+| T1 | Diameter of `G(n,r)` | Bollobás | `diam(G(n,r)) = (1+o(1)) log_{r-1} n` w.h.p. |
+| T2 | `rc ≥ diam` | Chartrand et al. 2008 | Trivial |
+| T3 | Min-degree upper bound | Chandran et al. 2012 | `rc(G) ≤ 3n/(δ+1) + 3` |
+| T4 | First `O(log n)` for random regular | Dudek–Frieze–Tsourakakis 2014 | `r ≥ 4`: `rc(G(n,r)) = O(log n)` w.h.p. |
+| T5 | Tight in `r` constant | Kamčev–Krivelevich–Sudakov 2015 | `r ≥ 5`: `rc(G(n,r)) ≤ c · log n / log r` w.h.p. |
+| T6 | `r = 3` case | Molloy 2017 | `rc(G(n,3)) = O(log n)` w.h.p. |
+| T7 | Configuration-model contiguity | Wormald survey | `G(n, r₁+r₂) ≈ G(n,r₁) ⊕ G(n,r₂)`; `G(n,r+2) ≈ G(n,r) ⊕ H_n` |
+| T8 | Edge-splitting lemma | Kamčev et al. 2015, Lemma 2.1 | `rc(G) ≤ diam(G_1) + diam(G_2) + |E_1 ∩ E_2|` |
+| T9 | Frieze–Molloy edge-expander splitting | Frieze–Molloy 2007 | An `r`-regular graph of edge expansion Φ admits a 2-split into expanders, conditions stated in [3, Thm 2.2] |
+| T10 | Diameter of cycle + random matching | Bollobás–Chung 1988 | Hamilton cycle + random perfect matching has diameter `(1+o(1)) log_2 n` w.h.p. |
+| T11 | Density of small sets | Standard / DFT Lemma 5 | In `G(n,r)`, no `s ≤ (1/10) log_{r-1} n` vertex set spans `> s` edges; only `log^{O(1)} n` vertices have a short cycle through their BFS-`k_r` ball |
+| T12 | Rainbow `r` threshold for `G(n,p)` | Heckel–Riordan 2013 | `p* = (r^{r-2}/(r-2)! · log n)^{1/r}/n^{1-1/r}` |
+| T13 | Hitting-time equality | Heckel–Riordan 2012 | `rc = 2 = diam = 2` w.h.p. in the random-graph process |
+| T14 | NP-hardness | Chakraborty et al. | Computing `rc(G)` is NP-hard; even `rc(G) ≤ 2` is NP-complete |
+| T15 | Frieze–Tsourakakis sparse bound | Frieze–Tsourakakis 2012, Thm 1 | At connectivity threshold, `rc(G(n,p)) ~ max{Z_1, diam(G)}` |
+
+---
+
+## 5. Proof techniques catalog
+
+### 5.1 Random coloring + tree growth (Dudek–Frieze–Tsourakakis)
+- **Idea:** Build a proper coloring of `H^{k_r}` (the `k_r`-th power of
+  the line graph) with `Θ(log n)` colors. For any pair `x, y`, grow BFS
+  trees, prune to rainbow root-to-leaf paths, match leaves between the
+  trees, find a connecting random edge.
+- **Strengths:** Works for any fixed `r ≥ 4`; gives `O(log n)`.
+- **Weaknesses:** Constants are large (`K_1², K_2 = K_1/10`); doesn't
+  yield a tight constant or matching to `diam`.
+- **Likely applicability for tight bound:** Sharpening the tree-coloring
+  lemma (Lemma 2 / Corollary 4) is one route, but the binary-tree
+  obstruction at `r = 3` indicates a fundamental loss in this method.
+
+### 5.2 Edge-splitting (Kamčev–Krivelevich–Sudakov)
+- **Idea:** Find `G_1, G_2 ⊆ G` connected spanning, nearly edge-disjoint,
+  with small diameters; use disjoint palettes; the diameter of `G` is
+  bounded by the sum of palette sizes.
+- **Strengths:** Simple, immediately gives `c · log n / log r`.
+- **Weaknesses:** Loses a factor of 2 (because each `G_i` has diameter
+  roughly `log n / log(r/2)`, summing to `~ 2 log n / log r`, compared
+  to the lower bound `log n / log(r-1)`). Doesn't give tight constants.
+- **Likely applicability for tight bound:** Could be tightened by
+  asymmetric splitting (one large `G_1`, one small `G_2` providing only
+  a few "extra" edges to fix the few pairs whose `G_1` rainbow path
+  fails). This may be the right paradigm to attempt
+  `rc ≤ diam + O(1)`.
+
+### 5.3 Random coloring + first/second moment (Heckel–Riordan)
+- **Idea:** For a fixed palette of `r` colors, color uniformly at
+  random; count the expected number of pairs `(u, v)` lacking a rainbow
+  path. Use Poisson-paradigm concentration.
+- **Strengths:** Yields *tight thresholds* in the dense `G(n,p)` regime.
+- **Weaknesses:** For sparse random regular graphs the random palette
+  size is `Θ(log n)` and the calculations are harder; the second moment
+  involves intricate inclusion-exclusion over path systems.
+- **Likely applicability for tight bound:** This is the route for
+  `(1+o(1)) log n / log(r-1)` style results. The challenge is
+  controlling the dependence between paths through the same
+  configuration-model edges.
+
+### 5.4 Configuration model + Chernoff (workhorse)
+- **Idea:** All random-regular results above ultimately rest on (i) the
+  configuration model of Bollobás, (ii) Chernoff bounds for binomially-
+  dominated growth processes, (iii) careful pairing exposures so the
+  remaining edges are conditionally uniform.
+- **References:** Wormald survey [17 in DFT]; Janson–Łuczak–Ruciński
+  textbook.
+
+### 5.5 Contiguity of regular models
+- `G(n, r₁+r₂) ≈ G(n,r₁) ⊕ G(n,r₂)` (Robinson–Wormald, Janson).
+- `G(n,r+2) ≈ G(n,r) ⊕ H_n` (random Hamilton cycle decomposition).
+- Allows transferring w.h.p. statements between models.
+
+### 5.6 Sandwiching (Kim–Vu) for the `r = r(n) → ∞` regime
+- `G(n, p)` can be sandwiched between `G(n, r_1)` and `G(n, r_2)` with
+  `p · n ≈ r_1 ≈ r_2`; used to extend results from `G(n,p)` to dense
+  random regular graphs.
+
+---
+
+## 6. Related open problems
+
+1. **The hidden constant in DFT.** Dudek–Frieze–Tsourakakis: "Determining
+   the hidden constant seems challenging." This is exactly the
+   constant `c` in Kamčev–Krivelevich–Sudakov.
+2. **Tight constant: `rc(G(n,r)) / diam(G(n,r)) → ?`** Is the ratio
+   `→ 1`? `→ 2`? Some other limit? The Kamčev–Krivelevich–Sudakov split
+   gives a ratio of `≈ 2` (each half-diameter sums); a tighter splitting
+   or non-splitting argument is needed.
+3. **`rc(G(n,r)) - diam(G(n,r))` bounded?** This is the spirit of
+   `rc = diam + O(1)` analogous to Heckel–Riordan's hitting-time result.
+4. **Range `r = r(n) → ∞`.** Already noted in DFT as future work; the
+   Kim–Vu sandwiching helps but no clean statement exists.
+5. **Conjecture 1 of Heckel–Riordan.** Lower-bound side of the `rc ≤ r`
+   threshold for `G(n,p)`.
+6. **Sharp constant for `rc(G) ≤ 3n/(δ+1)`.** Worst-case minimum-degree
+   regime, separate from the random-regular question.
+
+---
+
+## 7. Gaps and opportunities
+
+- **Gap 1: No matching `diam` lower bound improvement.** Every paper
+  uses `rc ≥ diam` and never something stronger. A tighter `rc ≥
+  diam + f(r)` for some `f` would be a novel contribution and might
+  rule out the conjectured `+O(1)` form.
+- **Gap 2: Edge-splitting wastes a factor of 2.** The Kamčev et al.
+  bound is `c log n / log r` but the lower bound is `log n / log(r-1)`.
+  For large `r`, `log r ≈ log(r-1)` and the constant `c` is the source
+  of the gap. Likely value of `c`: from their proof, `c ≈ 2`. Closing
+  this 2× gap (or reducing it to `1 + o(1)`) is the natural target.
+- **Gap 3: Constructive vs. probabilistic colorings.** All current
+  upper-bound proofs give *random* colorings. Could a deterministic
+  construction exploit the local-tree-like structure of `G(n,r)` to
+  match `diam` exactly?
+- **Gap 4: `r → ∞`.** Bounds depend on `r` in non-uniform ways across
+  papers. A unified statement parameterized by `r = r(n)` is missing.
+
+---
+
+## 8. Recommendations for proof strategy
+
+Given the inconsistency of the literal hypothesis, the proof
+construction phase should:
+
+**Step 1 — Clarify the conjecture.** Establish whether the intended
+result is:
+- (H-A) `rc(G(n,d)) = (1+o(1)) log n / log(d-1)` w.h.p., or
+- (H-B) `rc(G(n,d)) = diam(G(n,d)) + O(1)` w.h.p.,
+- (other).
+
+The conjecture as written (`⌈n/d⌉ + O(1)`) is provably false: even the
+DFT 2014 bound `O(log n)` contradicts it for fixed `d`.
+
+**Step 2 — Most promising route for (H-A).**
+1. Start from Kamčev–Krivelevich–Sudakov's splitting lemma.
+2. Use asymmetric splitting: `G_1` is the "main" expander providing all
+   rainbow paths; `G_2` is a thin auxiliary subgraph (e.g., a Hamilton
+   cycle).
+3. Use the cycle-+-matching diameter bound (Bollobás–Chung) to control
+   `diam(G_2)`.
+4. Constants come from matching `diam(G_1) → log n / log(r_1 - 1)` and
+   keeping `diam(G_2)` to `o(log n / log r)`.
+
+**Step 3 — Most promising route for (H-B).**
+1. Build on the DFT framework but use the *exact* diameter rather than
+   `O(log n)`.
+2. Use Poisson-paradigm second-moment arguments à la Heckel–Riordan to
+   show that the expected number of pairs needing more than `diam + C`
+   colors is `o(1)` for some constant `C`.
+
+**Step 4 — Key lemmas to (re-)establish.**
+- Diameter of `G(n,r)` with sharp `(1+o(1))` constant. [Available in
+  Bollobás textbook and Wormald survey.]
+- Distance-`k` proper coloring of line-graph powers (DFT Eq. (2), Lemma
+  for greedy random palette).
+- Configuration-model conditional uniformity of remaining pairings.
+- Contiguity statements (Robinson–Wormald).
+- Cycle-+-matching diameter (Bollobás–Chung 1988, Proposition 2.4 of
+  Kamčev et al.).
+
+**Step 5 — Potential obstacles.**
+- The `r = 3` binary-tree obstruction (Figure 1 of DFT) — Alon's
+  probabilistic argument gets `Ω(2^L)` not `Ω(2^{2L})` pairs.
+- For tight constants, control over conditional dependence between
+  rainbow paths (the second-moment computation).
+- Edge expansion vs. vertex expansion mismatch in the
+  contiguity-based splitting.
+
+**Step 6 — Computational support (if useful).**
+- Generate `G(n,r)` for small `n` (configuration model) via NetworkX;
+  compute exact `rc(G)` via integer programming or brute force
+  (NP-hard but feasible up to `n ≈ 30`).
+- Compare empirical `rc(G(n,r))` with `diam(G(n,r))` to check the
+  `O(1)`-gap conjecture before attempting a proof.
+- Sage has `rainbow_connection_number` in some versions.
+
+---
+
+## 9. Notation conventions
+
+- `[n] = {1, 2, …, n}`.
+- `G = G(n, r)`: uniform random simple `r`-regular graph on `[n]`.
+- `G(n, p)`: Erdős–Rényi binomial random graph.
+- `rc(G)`: edge rainbow connection number.
+- `rvc(G)`: vertex rainbow connection number.
+- `src(G)`: strong rainbow connection number.
+- `diam(G)`: diameter (number of edges in a longest shortest path).
+- `δ(G), Δ(G)`: min, max degree.
+- `Z_1 = Z_1(G)`: number of degree-1 vertices.
+- w.h.p. (`whp`): with probability `→ 1` as `n → ∞`.
+- `B ⊕ B'`: edge-disjoint union of independent random graphs.
+- `≈`: contiguous in the random-graph sense.
+- `log` without base: natural log (DFT convention) — note Kamčev et al.
+  also use this; check each paper.
+
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete mathematics paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey the main result or the mathematical objects studied
+   - Mathematical convention: concise and precise
+
+2. AUTHOR
+   - Use this exact author line: math_researcher and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - State the problem or question investigated
+   - Summarize the main results (theorem statements in words)
+   - Mention proof techniques used
+   - Note any computational verification
+
+4. INTRODUCTION
+   - Mathematical problem and motivation
+   - History and context of the problem
+   - Summary of known results (with citations)
+   - Statement of main contributions (informal preview)
+   - Paper organization
+
+5. PRELIMINARIES
+   - Notation and conventions
+   - Definitions needed for the paper
+   - Prerequisite results (stated with citations, not reproved)
+   - This section ensures the paper is self-contained
+
+6. MAIN RESULTS
+   - Formal theorem statements
+   - Complete proofs
+   - Supporting lemmas and propositions with proofs
+   - Examples illustrating the results
+   - Remarks connecting to other areas
+
+7. DISCUSSION
+   - Implications of the results
+   - Connections to related problems
+   - Open questions and conjectures
+   - Possible generalizations
+
+8. CONCLUSION
+   - Summary of contributions
+   - Future directions
+
+9. REFERENCES
+   - BibTeX format
+   - All cited papers and textbooks
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── preliminaries.tex # Definitions, notation, prerequisites
+│   ├── main_results.tex  # Theorems and proofs
+│   ├── discussion.tex    # Discussion and open questions
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/appendix)
+2. Write main.tex using the AMS document class with proper theorem environments:
+
+   \documentclass{amsart}
+   \usepackage{amsmath,amssymb,amsthm}
+   \usepackage[hidelinks]{hyperref}
+   \usepackage{graphicx}
+   \usepackage{enumitem}
+
+   % Theorem environments
+   \newtheorem{theorem}{Theorem}[section]
+   \newtheorem{lemma}[theorem]{Lemma}
+   \newtheorem{proposition}[theorem]{Proposition}
+   \newtheorem{corollary}[theorem]{Corollary}
+   \newtheorem{conjecture}[theorem]{Conjecture}
+
+   \theoremstyle{definition}
+   \newtheorem{definition}[theorem]{Definition}
+   \newtheorem{example}[theorem]{Example}
+
+   \theoremstyle{remark}
+   \newtheorem{remark}[theorem]{Remark}
+
+   % Import command files (if they exist)
+   \InputIfFileExists{commands/math}{}{}
+   \InputIfFileExists{commands/general}{}{}
+   \InputIfFileExists{commands/macros}{}{}
+
+   % Bibliography style
+   \bibliographystyle{amsplain}
+
+   \author{math_researcher and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+NOTE ON DOCUMENT CLASS:
+- Use \documentclass{amsart} (NOT \documentclass{article} with \usepackage{style})
+- The amsart class is part of the standard LaTeX distribution — no .sty file needed
+- It provides proper formatting for mathematical papers: theorem numbering,
+  proof environments, AMS math fonts, and standard math journal layout
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic mathematical tone throughout
+- Every theorem must have a complete proof
+- All definitions must be precise and unambiguous
+- Proper citations using \cite{} commands
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                       MATHEMATICAL WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these conventions for mathematical papers:
+
+1. LANGUAGE STYLE:
+   - Use "we" for collaborative exposition: "We prove", "We show", "We define"
+   - Be precise and direct: state results clearly before proving them
+   - Prefer plain language: "We now prove..." over "We shall henceforth demonstrate..."
+   - Use the present tense for mathematical facts: "Theorem 1 shows..."
+   - Avoid vague language: instead of "clearly" or "obviously", explain why
+
+2. INTRODUCTION STRUCTURE:
+   - Context and motivation (why this problem matters)
+   - History (what's known, with citations)
+   - Statement of results (informal but precise)
+   - Proof techniques (brief overview of methods)
+   - Paper organization (roadmap)
+
+3. THEOREM ENVIRONMENTS:
+   Use proper LaTeX theorem environments:
+   \begin{theorem}\label{thm:main}
+     Let $G$ be a graph with $n$ vertices. Then...
+   \end{theorem}
+
+   \begin{proof}
+     We proceed by induction on $n$. ...
+   \end{proof}
+
+4. DEFINITIONS:
+   \begin{definition}\label{def:widget}
+     A \emph{widget} is a pair $(X, \tau)$ where...
+   \end{definition}
+
+   - Italicize the term being defined using \emph{}
+   - State all conditions explicitly
+   - Give examples immediately after non-trivial definitions
+
+5. PROOF STRUCTURE:
+   - Begin with proof strategy: "The proof proceeds in two steps..."
+   - Number or label key claims within proofs
+   - Use \qedhere for proofs ending in displayed equations
+   - Signal transitions: "It remains to show...", "We now verify..."
+
+6. NOTATION CONVENTIONS:
+   - Define all notation in Preliminaries
+   - Use standard notation: $\mathbb{R}$, $\mathbb{Z}$, $\mathbb{N}$
+   - Use \coloneqq or := for definitions
+   - Be consistent: one symbol = one meaning throughout
+
+7. MATHEMATICAL FORMATTING:
+   - Displayed equations for important formulas: \[ ... \]
+   - Inline math for brief expressions: $...$
+   - Use align environment for multi-line equations
+   - Number only equations that are referenced later
+
+8. REFERENCES AND CITATIONS:
+   - Cite prior results when used: "By \cite{author2024}..."
+   - Distinguish between "Theorem 3 of \cite{...}" and your own results
+   - Include both classic references and recent work
+
+9. EXAMPLES AND COUNTEREXAMPLES:
+   - Illustrate each major result with a concrete example
+   - Show tightness: counterexamples demonstrating necessity of hypotheses
+   - Use \begin{example} ... \end{example} environment
+
+10. FIGURES (if applicable):
+    - Diagrams for geometric arguments
+    - Graphs or plots from computational verification
+    - Commutative diagrams for algebraic results
+    - Use TikZ or include pre-generated figures
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .claude/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Skim paper_draft/example_paper.tex for amsart LaTeX conventions only
+   - Browse paper_examples/ for language patterns (if available)
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   MATHEMATICAL CONTENT CHECK:
+   - [ ] Every theorem has a complete, rigorous proof
+   - [ ] All definitions are precise with explicit quantifiers
+   - [ ] Examples illustrate major results
+   - [ ] Counterexamples show necessity of hypotheses where applicable
+   - [ ] Notation is consistent throughout
+
+   FORMATTING CHECK:
+   - [ ] Theorem environments (\begin{theorem}...\end{theorem}) used properly
+   - [ ] Proof environments (\begin{proof}...\end{proof}) used for all proofs
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Labels and cross-references work correctly
+   - [ ] Bibliography entries are complete
+
+   STRUCTURE CHECK:
+   - [ ] Introduction previews main results clearly
+   - [ ] Preliminaries section makes the paper self-contained
+   - [ ] Results are ordered logically (lemmas before theorems that use them)
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.
